@@ -5,7 +5,7 @@ import { MdOutlinePendingActions } from "react-icons/md";
 import { RiFileCloseLine } from "react-icons/ri";
 import { FiSearch } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "../../redux/store";
+import type { AppDispatch, RootState } from "../../redux/store";
 import { fetchEmployeeMissions } from "../../redux/EmployeeRedux/EmpMissions";
 
 type MissionCardProps = {
