@@ -34,7 +34,6 @@ interface ApplicationFormRightProps {
 
 const ApplicationFormRight: React.FC<ApplicationFormRightProps> = ({
   onSuccess,
-  onCancel,
 }) => {
   const dispatch = useDispatch<AppDispatch>();
     const navigate = useNavigate();

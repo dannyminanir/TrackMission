@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 
 import FinanceSidebar from "../Components/Finance/FinanceSidebar";
 import Budget from "../Components/Finance/Budget";

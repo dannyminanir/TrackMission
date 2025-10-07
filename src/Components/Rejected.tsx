@@ -3,7 +3,6 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Input from "./Input";
 import Select from "./Select";
-import DragDrop from "./DragDrop";
 import { useAuth } from "../context/AuthContext";
 
 // ------------------- Constants -------------------
@@ -74,9 +73,6 @@ const Rejected: React.FC = () => {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleFileRemove = (index: number) => {
-    setUploadedFiles((prev) => prev.filter((_, i) => i !== index));
-  };
 
   const goToRegister = () => {
     // ✅ Pass formData forward if you want to keep it on /apply too

@@ -1,10 +1,4 @@
 import React, { useState } from "react";
-import { FiUser } from "react-icons/fi";
-import { MdLockOutline } from "react-icons/md";
-import { FaBell, FaCalendar } from "react-icons/fa";
-import Header from "../HeaderDash";
-import Sidebar from "../Dashboard/Sidebar";
-import { Link } from "react-router-dom";
 
 interface NotificationItemProps {
   title: string;
