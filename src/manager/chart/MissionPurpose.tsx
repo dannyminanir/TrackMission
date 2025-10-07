@@ -1,11 +1,5 @@
-// components/MissionPurpose.tsx
 import React from "react";
-import {
-  PieChart,
-  Pie,
-  Cell,
-  ResponsiveContainer,
-} from "recharts";
+import { PieChart, Pie, Cell, ResponsiveContainer } from "recharts";
 
 const data = [
   { name: "Client meetings", value: 20 },
@@ -18,11 +12,11 @@ const COLORS = ["#22c55e", "#ef4444", "#f59e0b", "#3b82f6"];
 
 const MissionPurpose: React.FC = () => {
   return (
-    <div className="bg-white  rounded-xl h-full shadow p-6">
+    <div className="bg-white rounded-xl h-full shadow p-6">
       <h2 className="text-lg font-semibold text-gray-800 mb-4">
         Mission Purpose
       </h2>
-      <div className="h-64 ">
+      <div className="h-64">
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
@@ -35,7 +29,7 @@ const MissionPurpose: React.FC = () => {
               paddingAngle={2}
               label={({ value }) => `${value}%`}
             >
-              {data.map(( index) => (
+              {data.map((_entry, index) => (
                 <Cell key={`cell-${index}`} fill={COLORS[index]} />
               ))}
             </Pie>

@@ -8,7 +8,7 @@ const twTheme = (light: string, dark: string) => {
 };
 
 const ManagerDashboard: React.FC = () => {
-  const [ setMenuOpen] = useState(false);
+  const [_menuOpen, setMenuOpen] = useState(false); // ✅ Correct destructuring
 
   return (
     <>

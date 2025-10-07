@@ -2,8 +2,20 @@ import React from "react";
 import { FaBuilding, FaFilePdf, FaRegEnvelope, FaUserTie } from "react-icons/fa6";
 import { FiPhone } from "react-icons/fi";
 
+interface Manager {
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+}
+
 interface CompanyInformationCardProps {
-  company: any;
+  company: {
+    companyName: string;
+    companyEmail: string;
+    companyContact: string;
+    proofDocument?: string;
+    manager?: Manager;
+  };
 }
 
 type InfoFieldProps = {
@@ -20,30 +32,26 @@ const InfoField: React.FC<InfoFieldProps> = ({
   icon,
   isLink = false,
   link,
-}) => {
-  return (
-    <div className="mb-4">
-      <p className="text-sm text-gray-500 font-medium mb-1">{label}</p>
-      <div className="flex items-center">
-        {icon && <span className="mr-2 text-gray-600">{icon}</span>}
-        {isLink && link ? (
-          <a
-            href={link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-1 text-sm font-semibold text-gray-800 hover:underline"
-          >
-            {value}
-          </a>
-        ) : (
-          <span className="flex-1 text-sm font-semibold text-gray-800">
-            {value}
-          </span>
-        )}
-      </div>
+}) => (
+  <div className="mb-4">
+    <p className="text-sm text-gray-500 font-medium mb-1">{label}</p>
+    <div className="flex items-center">
+      {icon && <span className="mr-2 text-gray-600">{icon}</span>}
+      {isLink && link ? (
+        <a
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex-1 text-sm font-semibold text-gray-800 hover:underline"
+        >
+          {value}
+        </a>
+      ) : (
+        <span className="flex-1 text-sm font-semibold text-gray-800">{value}</span>
+      )}
     </div>
-  );
-};
+  </div>
+);
 
 const CompanyInformationCard: React.FC<CompanyInformationCardProps> = ({ company }) => {
   const documentIcon = <FaBuilding className="text-primaryColor-500" />;
@@ -57,9 +65,7 @@ const CompanyInformationCard: React.FC<CompanyInformationCardProps> = ({ company
       {/* Header */}
       <div className="flex items-center space-x-2 mb-6">
         {documentIcon}
-        <h2 className="text-lg font-semibold text-gray-800">
-          Company Information
-        </h2>
+        <h2 className="text-lg font-semibold text-gray-800">Company Information</h2>
       </div>
 
       {/* Two-column layout */}
@@ -75,7 +81,7 @@ const CompanyInformationCard: React.FC<CompanyInformationCardProps> = ({ company
               label="Business License"
               value={company.proofDocument?.split("/").pop() || "No file"}
               icon={licenseIcon}
-              isLink={true}
+              isLink={!!company.proofDocument}
               link={company.proofDocument}
             />
           </div>
@@ -86,9 +92,7 @@ const CompanyInformationCard: React.FC<CompanyInformationCardProps> = ({ company
           <div className="p-4 border border-gray-200 rounded-lg bg-gray-50">
             <div className="flex items-center space-x-2 mb-4">
               {ownerIcon}
-              <h3 className="text-md font-semibold text-gray-800">
-                Company Owner / Manager
-              </h3>
+              <h3 className="text-md font-semibold text-gray-800">Company Owner / Manager</h3>
             </div>
 
             <InfoField label="Full Name" value={company.manager.fullName} />
