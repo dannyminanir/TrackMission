@@ -4,9 +4,11 @@ import { FiUser } from "react-icons/fi";
 import { VscHome } from "react-icons/vsc";
 import { Link } from "react-router-dom";
 import { useTheme } from "../hook/useTheme";
-import Profile from "../employeeDashboard/Settings/Profile";
-import Password from "../employeeDashboard/Settings/Password";
-import Notification from "../employeeDashboard/Settings/Notification";
+
+// Import the components you are rendering
+import Profile from "../Components/Settings/Profile";
+import Password from "../Components/Settings/Password";
+import Notification from "../Components/Settings/Notification";
 
 const Settings: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
