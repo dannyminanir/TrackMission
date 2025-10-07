@@ -22,6 +22,9 @@ const initialState: CompanyState = {
 };
 
 
+type RejectString = string;
+
+
 
 // Async thunk for registering company
 export const registerCompany = createAsyncThunk(

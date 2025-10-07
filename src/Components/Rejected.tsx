@@ -3,7 +3,6 @@ import React, { useState, useEffect } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import Input from "./Input";
 import Select from "./Select";
-import DragDrop from "./DragDrop";
 import { useAuth } from "../context/AuthContext";
 
 // ------------------- Constants -------------------
@@ -27,9 +26,8 @@ const sectors: Record<string, string[]> = {
 const Rejected: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-    const { user } = useAuth();
+  const { user } = useAuth();
 
-  // ✅ Get formData passed from Login
   const previousData = location.state?.formData || {};
 
   const [formData, setFormData] = useState({
@@ -38,10 +36,12 @@ const Rejected: React.FC = () => {
     district: previousData.district || "",
     sector: previousData.sector || "",
     companyEmail: previousData.companyEmail || user?.email || "",
-    companyPhoneNumber: previousData.companyPhoneNumber || user?.phone || "",
+    companyPhoneNumber:
+      previousData.companyPhoneNumber || (user as any)?.phone || "", // ✅ cast user to any to fix TS error
   });
-  const [errors, _setErrors] = useState<any>({});
-  const [_uploadedFiles, setUploadedFiles] = useState<File[]>([]);
+
+  const [_errors, _setErrors] = useState<any>({});
+  const [_uploadedFiles, _setUploadedFiles] = useState<File[]>([]);
 
   // ✅ Fetch company info when rejected
   useEffect(() => {
@@ -60,7 +60,7 @@ const Rejected: React.FC = () => {
             district: data.district || "",
             sector: data.sector || "",
             companyEmail: data.companyEmail || user?.email || "",
-            companyPhoneNumber: data.companyPhoneNumber || user?.phone || "",
+            companyPhoneNumber: data.companyPhoneNumber || (user as any)?.phone || "", // ✅ cast
           });
         })
         .catch((err) => console.error("Failed to fetch company:", err));
@@ -75,11 +75,10 @@ const Rejected: React.FC = () => {
   };
 
   const _handleFileRemove = (index: number) => {
-    setUploadedFiles((prev) => prev.filter((_, i) => i !== index));
+    _setUploadedFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
   const goToRegister = () => {
-    // ✅ Pass formData forward if you want to keep it on /apply too
     navigate("/apply", { state: { formData } });
   };
 
@@ -96,14 +95,12 @@ const Rejected: React.FC = () => {
       {/* Right side form */}
       <div className="flex flex-col items-center justify-start pt-10">
         <div className="bg-white shadow-2xl rounded-2xl p-10 w-[600px] min-h-screen flex flex-col">
-          {/* Header */}
           <div className="flex justify-between items-center pb-4">
             <h2 className="text-xl font-bold text-green-600">
               Registration Not Approved
             </h2>
           </div>
 
-          {/* Rejection alert */}
           <div className="bg-red-100 text-red-700 p-4 rounded-lg flex items-center space-x-2 my-4">
             <p className="text-sm">
               Some details need adjustment. Please review and resubmit your
@@ -111,7 +108,6 @@ const Rejected: React.FC = () => {
             </p>
           </div>
 
-          {/* Form first step */}
           <form className="p-6 space-y-4">
             <h1 className="text-xl">Company/Organisation's information</h1>
             <div className="border rounded-2xl p-6">
@@ -121,7 +117,7 @@ const Rejected: React.FC = () => {
                 value={formData.organizationName}
                 onChange={handleChange}
                 placeholder="Enter organization name"
-                error={errors.organizationName}
+                error={_errors.organizationName}
               />
               <div className="grid grid-cols-3 gap-4">
                 <Select
@@ -131,7 +127,7 @@ const Rejected: React.FC = () => {
                   options={provinces}
                   placeholder="Province"
                   onChange={handleChange}
-                  error={errors.province}
+                  error={_errors.province}
                 />
                 <Select
                   label="District"
@@ -142,7 +138,7 @@ const Rejected: React.FC = () => {
                   }
                   placeholder="District"
                   onChange={handleChange}
-                  error={errors.district}
+                  error={_errors.district}
                 />
                 <Select
                   label="Sector"
@@ -155,7 +151,7 @@ const Rejected: React.FC = () => {
                   }
                   placeholder="Sector"
                   onChange={handleChange}
-                  error={errors.sector}
+                  error={_errors.sector}
                 />
               </div>
 
@@ -167,7 +163,7 @@ const Rejected: React.FC = () => {
                   value={formData.companyEmail}
                   onChange={handleChange}
                   placeholder="Enter company email"
-                  error={errors.companyEmail}
+                  error={_errors.companyEmail}
                 />
                 <Input
                   label="Company Phone"
@@ -175,30 +171,29 @@ const Rejected: React.FC = () => {
                   value={formData.companyPhoneNumber}
                   onChange={handleChange}
                   placeholder="Enter company phone number"
-                  error={errors.companyPhoneNumber}
+                  error={_errors.companyPhoneNumber}
                 />
               </div>
             </div>
 
-          {/* Go to Registration button */}
-          <div className="flex justify-center gap-10 mt-4">
-            <button
-              type="button"
-              onClick={goToRegister}
-              className="w-full py-1 bg-white border-2 text-red-600 border-red-600 rounded-lg hover:bg-red-600 hover:text-white"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              onClick={goToRegister}
-              className="w-full py-1 bg-accent-600 text-white rounded-lg hover:transparent hover:border"
-            >
-              Update
-            </button>
-          </div>
-        </form>
-      </div>
+            <div className="flex justify-center gap-10 mt-4">
+              <button
+                type="button"
+                onClick={goToRegister}
+                className="w-full py-1 bg-white border-2 text-red-600 border-red-600 rounded-lg hover:bg-red-600 hover:text-white"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={goToRegister}
+                className="w-full py-1 bg-accent-600 text-white rounded-lg hover:transparent hover:border"
+              >
+                Update
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );

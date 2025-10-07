@@ -1,4 +1,4 @@
-import React from "react";
+  import React from "react";
 import {
   PieChart,
   Pie,
@@ -69,7 +69,7 @@ const SpendingsChart: React.FC = () => {
                 cy="50%"
                 innerRadius={60}
                 outerRadius={90}
-                label={({ percent }) => `${((percent ?? 0) * 100).toFixed(0)}%` }
+                label={({ percent }) => `${(percent * 100).toFixed(0)}%`}
                 labelLine={{ stroke: "#D1D5DB" }}
               >
                 {data.map((entry, index) => (

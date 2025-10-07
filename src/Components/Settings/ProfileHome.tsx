@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import {jwtDecode} from "jwt-decode";
 import Input from "../Input";
 import { FaEnvelope, FaPhoneAlt } from "react-icons/fa";
-import type { RootState, AppDispatch } from "../../redux/store";
+import { RootState,AppDispatch } from "../../redux/store";
 import { FiUser } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
 import { clearActionState, updatedProfile } from "../../redux/profileSlice";

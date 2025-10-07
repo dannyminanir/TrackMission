@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import Input from "../Input";
 import { useDispatch, useSelector } from "react-redux";
 import { changePassword, clearActionState } from "../../redux/profileSlice";
-import type { AppDispatch, RootState } from "../../redux/store";
+import { AppDispatch, RootState } from "../../redux/store";
 import { FiLock, FiShield, FiCheckCircle, FiAlertCircle, FiEye, FiEyeOff } from "react-icons/fi";
 
 const Password: React.FC = () => {

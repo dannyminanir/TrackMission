@@ -5,7 +5,7 @@ import { useAuth } from "../../context/AuthContext";
 import { Link } from "react-router-dom";
 
 const HeaderFin: React.FC = () => {
-  const { theme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const { user } = useAuth();
 
   const twTheme = (light: string, dark: string) =>
@@ -42,7 +42,9 @@ const HeaderFin: React.FC = () => {
             className={twTheme("text-gray-700", "text-gray-200")}
           />
           {/* Notification badge */}
-       
+          <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold px-1.5 py-0.5 rounded-full">
+            4
+          </span>
         </Link>
 
         {/* Profile */}
@@ -53,7 +55,7 @@ const HeaderFin: React.FC = () => {
               className={twTheme("text-white", "text-gray-200")}
             />
           </div>
-         {(user as any)?.name || "Finance"}
+          <span className="text-sm font-medium">{user?.name || "Finance"}</span>
         </div>
       </div>
     </header>
