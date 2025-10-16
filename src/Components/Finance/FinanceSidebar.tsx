@@ -3,15 +3,24 @@ import { CiBellOn } from "react-icons/ci";
 import { FiUser, FiList, FiPlusCircle } from "react-icons/fi";
 import { VscHome } from "react-icons/vsc";
 import { BiWallet } from "react-icons/bi";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../../hook/useTheme";
 import { GrGroup } from "react-icons/gr";
 import { FaFileAlt } from "react-icons/fa";
 import { FaChartBar } from "react-icons/fa6";
+import { useAuth } from "../../context/AuthContext";
+import { MdLogout } from "react-icons/md";
 
 const FinanceSidebar: React.FC = () => {
     const { theme } = useTheme();
     const location = useLocation();
+    const { logout } = useAuth();
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        logout();
+        navigate("/login");
+    };
 
     const twTheme = (light: string, dark: string) =>
         theme === "light" ? light : dark;
@@ -19,17 +28,15 @@ const FinanceSidebar: React.FC = () => {
     // Sidebar navigation
     const navItems = [
         { icon: VscHome, label: "Dashboard", path: "/finance" },
-        { icon: CiBellOn, label: "Notifications", path: "/notificationsF" },
-        { icon: FiUser, label: "Profile", path: "/profileF" },
+        { icon: FiUser, label: "Profile", path: "/profileFina" },
     ];
 
     // Quick actions (fixed icons)
     const quickActions = [
-        { icon: GrGroup, label: "Approved Missions", path: "/" },
-        { icon: FaFileAlt, label: "Funding assignments", path: "/subscriptions" },
-        { icon: FaChartBar, label: "Ongoing Missions", path: "" },
-        { icon: FaChartBar, label: "Reports&Trends", path: "" },
-
+        { icon: GrGroup, label: "Approved Missions", path: "/approved" },
+        { icon: FaFileAlt, label: "Funding assignments", path: "/funding" },
+        { icon: FaChartBar, label: "Ongoing Missions", path: "/ongoing" },
+        { icon: FaChartBar, label: "Reports&Trends", path: "/finance" },
     ];
 
     return (
@@ -49,15 +56,21 @@ const FinanceSidebar: React.FC = () => {
                                 <Link
                                     key={label}
                                     to={path}
-                                    className={`flex items-center text-lg font-bold gap-3 px-3 py-2 rounded-md  transition-colors ${isActive
+                                    className={`flex items-center text-lg font-bold gap-3 px-3 py-2 rounded-md transition-colors ${
+                                        isActive
                                             ? "bg-gray-200 text-black font-bold text-lg"
                                             : twTheme(
-                                                "text-gray-700 hover:bg-gray-100",
-                                                "text-gray-300 hover:bg-gray-700"
-                                            )
-                                        }`}
+                                                  "text-gray-700 hover:bg-gray-100",
+                                                  "text-gray-300 hover:bg-gray-700"
+                                              )
+                                    }`}
                                 >
-                                    <Icon size={20} className={isActive ? "text-black" : "text-black"} />
+                                    <Icon
+                                        size={20}
+                                        className={
+                                            isActive ? "text-black" : "text-black"
+                                        }
+                                    />
                                     {label}
                                 </Link>
                             );
@@ -80,11 +93,12 @@ const FinanceSidebar: React.FC = () => {
                             ))}
                         </div>
                         {/* Logout Button */}
-                        <div className="p-5 mt-30 bg-accent-500 w-30 text-center ml-10  text-white font-semibold py-2 rounded-2xl">
-                            <Link to={"/login"}>
-                                Logout
-                            </Link>
-                        </div>
+                        <button
+                            onClick={handleLogout}
+                            className="mt-5 bg-accent-600 text-white font-semibold py-2 rounded-2xl w-full flex items-center justify-center gap-2 hover:bg-accent-700 transition"
+                        >
+                            <MdLogout size={24} /> Logout
+                        </button>
                     </div>
                 </div>
             </aside>

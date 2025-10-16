@@ -31,7 +31,7 @@ export const updatedProfile=createAsyncThunk(
     async (profileData:FormData)=>{
         try{
             const response=await axios.patch(
-                "https://missiontrack-backend.onrender.com/api/users/profile",
+                "http://localhost:5000/api/users/profile",
                 profileData,
                 {
                     headers:{
@@ -51,7 +51,7 @@ export const changePassword=createAsyncThunk(
     async (passwordData:{currentPassword:string;newPassword:string;confirmNewPassword:string})=>{
         try{
             const response=await axios.post(
-                "https://missiontrack-backend.onrender.com/api/users/changePassword",
+                "http://localhost:5000/api/users/changePassword",
                 passwordData,
                 {
                     headers:{

@@ -38,7 +38,7 @@ export const approveOrRejectCompany = createAsyncThunk(
             console.log("Token:", localStorage.getItem("token"));
 
             const response = await axios.patch(
-                `https://missiontrack-backend.onrender.com/api/company/approveReject/${companyId}`,
+                `http://localhost:5000/api/company/approveReject/${companyId}`,
                 payload,
                 {
                     headers: {
@@ -75,7 +75,7 @@ export const blockOrUnblockCompany = createAsyncThunk(
             console.log("Token:", localStorage.getItem("token"));
 
             const response = await axios.patch(
-                `https://missiontrack-backend.onrender.com/api/company/block/${companyId}`,
+                `http://localhost:5000/api/company/block/${companyId}`,
                 payload,
                 {
                     headers: {

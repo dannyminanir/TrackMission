@@ -20,7 +20,7 @@ const MissionsInProgress: React.FC<MissionsInProgressProps> = ({
     try {
       const token = localStorage.getItem("token");
       const res = await axios.get(
-        "https://missiontrack-backend.onrender.com/api/missions/manager",
+        "http://localhost:5000/api/missions/manager",
         {
           headers: { Authorization: `Bearer ${token}` },
         }

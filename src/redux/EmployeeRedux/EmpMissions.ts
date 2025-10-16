@@ -24,7 +24,7 @@ export const fetchEmployeeMissions = createAsyncThunk(
     "missions/fetchAll",
     async (_, { rejectWithValue }) => {
         try {
-            const res = await axios.get("https://missiontrack-backend.onrender.com/api/missions/employee", {
+            const res = await axios.get("http://localhost:5000/api/missions/employee", {
                 headers: {
                     Authorization: `Bearer ${localStorage.getItem("token")}`
                 }
@@ -59,7 +59,8 @@ const missionsSlice = createSlice({
             .addCase(fetchEmployeeMissions.fulfilled, (state, action) => {
                 state.loading = false;
                 state.success = true;
-               state.missions = action.payload.missions || action.payload || [];
+                state.missions = action.payload.data || [];
+
             })
             .addCase(fetchEmployeeMissions.rejected, (state, action) => {
                 state.loading = false;

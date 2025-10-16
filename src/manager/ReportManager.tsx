@@ -23,7 +23,7 @@ const ReportManager: React.FC = () => {
       try {
         const token = localStorage.getItem("token"); // ✅ stored after login
         const response = await axios.get(
-          "https://missiontrack-backend.onrender.com/api/reports/",
+          "http://localhost:5000/api/reports/",
           {
             headers: {
               Authorization: `Bearer ${token}`,

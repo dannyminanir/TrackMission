@@ -80,8 +80,12 @@ const LoginForm: React.FC = () => {
       navigate("/employee");
     } else if (res?.user?.role === "admin") {
       navigate("/admin");
-    } else {
-      navigate("/login"); // fallback
+    } 
+    else if (res?.user?.role==="finance_manager") {
+      navigate("/finance"); // fallback
+    }
+    else{
+      navigate("/login");
     }
   } catch (err: any) {
     setErrors({ password: err.message });

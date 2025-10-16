@@ -32,7 +32,10 @@ import ManagerHome from "../pages/ManagerHome";
 import EmployeeHome from "../pages/EmployeeHome";
 import ProfileHome from "../Components/Settings/ProfileHome";
 import CompanyInformationPage from "../Components/Admin/companyInformationPage";
-
+import ApprovedMission from "../Components/Finance/ApprovedMission";
+import FundingAssignment from "../Components/Finance/FundingAssignment";
+import OngoingMissions from "../Components/Finance/OngoingMissions";
+import ProfileF from "../Components/Finance/ProfileF";
 const AppRoute = () => {
   // const location = useLocation();
 
@@ -48,7 +51,7 @@ const AppRoute = () => {
         <Route path="/employee" element={<Dashboard />} >
           <Route index element={<EmployeeHome />} />
           <Route path="notifications" element={<NotificationPage />} />
-            <Route path="profileA" element={<Profile />}>
+          <Route path="profileA" element={<Profile />}>
             <Route index element={<ProfileHome />} />
             <Route path="preferencea" element={<Notification />} />
             <Route path="passwordA" element={<Password />} />
@@ -108,6 +111,11 @@ const AppRoute = () => {
         <Route path="/subscriptions" element={<Subscriptions />} />
         <Route path="/all" element={<AllMission />} />
         <Route path="/finance" element={<FinanceDashboard />} />
+        <Route path="/approved" element={<ApprovedMission />} />
+        <Route path="/funding" element={<FundingAssignment />} />
+        <Route path="/ongoing" element={<OngoingMissions />} />
+        <Route path="/profileFina" element={<ProfileF />} />
+
 
       </Routes>
     </>

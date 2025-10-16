@@ -36,7 +36,7 @@ const TeamManagement: React.FC = () => {
     const fetchEmployees = async () => {
       try {
         const res = await fetch(
-          "https://missiontrack-backend.onrender.com/api/users",
+          "http://localhost:5000/api/users",
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -78,7 +78,7 @@ const TeamManagement: React.FC = () => {
 
     try {
       const res = await fetch(
-        `https://missiontrack-backend.onrender.com/api/users/${id}`,
+        `http://localhost:5000/api/users/${id}`,
         {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` },

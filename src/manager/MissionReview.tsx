@@ -20,7 +20,7 @@ const MissionReview: React.FC = () => {
   useEffect(() => {
     const fetchMissions = async () => {
       const token = localStorage.getItem("token");
-      const res = await fetch("https://missiontrack-backend.onrender.com/api/missions", {
+      const res = await fetch("http://localhost:5000/api/missions", {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -33,7 +33,7 @@ const MissionReview: React.FC = () => {
     try {
       const token = localStorage.getItem("token");
       await fetch(
-        `https://missiontrack-backend.onrender.com/api/missions/${missionId}/status`,
+        `http://localhost:5000/api/missions/${missionId}/status`,
         {
           method: "PATCH",
           headers: {

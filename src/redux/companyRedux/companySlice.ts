@@ -32,7 +32,7 @@ export const registerCompany = createAsyncThunk(
   async (formData: any, { rejectWithValue }) => {
     try {
       const res = await axios.post(
-        "https://missiontrack-backend.onrender.com/api/company/register",
+        "http://localhost:5000/api/company/register",
         formData
       );
       return res.data;
@@ -48,7 +48,7 @@ export const getSingleCompany = createAsyncThunk(
   "company/getSingle",
   async (companyId: string, { rejectWithValue }) => {
     try {
-      const res = await axios.get(`https://missiontrack-backend.onrender.com/api/company/${companyId}`, {
+      const res = await axios.get(`http://localhost:5000/api/company/${companyId}`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`
         }
@@ -68,7 +68,7 @@ export const getAllCompanies = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const res = await axios.get(
-        "https://missiontrack-backend.onrender.com/api/company/allCompanies",
+        "http://localhost:5000/api/company/allCompanies",
         {
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`
@@ -89,7 +89,7 @@ export const deleteCompany = createAsyncThunk(
   "company/delete",
   async (companyId: string, { rejectWithValue }) => {
     try {
-      const res = await axios.delete(`https://missiontrack-backend.onrender.com/api/company/${companyId}`, {
+      const res = await axios.delete(`http://localhost:5000/api/company/${companyId}`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`
         }

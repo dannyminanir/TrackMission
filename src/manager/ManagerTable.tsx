@@ -63,7 +63,7 @@ const MissionTable: React.FC<MissionTableProps> = ({ data }) => {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        "https://missiontrack-backend.onrender.com/api/actions/create",
+        "http://localhost:5000/api/actions/create",
         {
           missionId,
           action,
@@ -106,7 +106,7 @@ const MissionTable: React.FC<MissionTableProps> = ({ data }) => {
   try {
     const token = localStorage.getItem("token");
     await axios.delete(
-      `https://missiontrack-backend.onrender.com/api/missions/${missionId}`,
+      `http://localhost:5000/api/missions/${missionId}`,
       { headers: { Authorization: `Bearer ${token}` } }
     );
 

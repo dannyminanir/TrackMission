@@ -1,0 +1,40 @@
+{
+  "hash": "7af4157c",
+  "configHash": "75a5b05f",
+  "lockfileHash": "ec095a5c",
+  "browserHash": "93cf73fc",
+  "optimized": {
+    "react/jsx-dev-runtime": {
+      "src": "../../node_modules/react/jsx-dev-runtime.js",
+      "file": "react_jsx-dev-runtime.js",
+      "fileHash": "796ae225",
+      "needsInterop": true
+    },
+    "react-dom/client": {
+      "src": "../../node_modules/react-dom/client.js",
+      "file": "react-dom_client.js",
+      "fileHash": "21083fb3",
+      "needsInterop": true
+    },
+    "react-router-dom": {
+      "src": "../../node_modules/react-router-dom/dist/index.mjs",
+      "file": "react-router-dom.js",
+      "fileHash": "96105e9f",
+      "needsInterop": false
+    },
+    "react-redux": {
+      "src": "../../node_modules/react-redux/dist/react-redux.mjs",
+      "file": "react-redux.js",
+      "fileHash": "77123b28",
+      "needsInterop": false
+    }
+  },
+  "chunks": {
+    "chunk-XXZDBWWW": {
+      "file": "chunk-XXZDBWWW.js"
+    },
+    "chunk-NMULETRT": {
+      "file": "chunk-NMULETRT.js"
+    }
+  }
+}
