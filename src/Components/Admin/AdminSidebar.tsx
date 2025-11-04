@@ -1,7 +1,7 @@
 import React from "react";
 import { FiUser } from "react-icons/fi";
 import { VscHome } from "react-icons/vsc";
-import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../../hook/useTheme";
 import { GrGroup } from "react-icons/gr";
 import { FaFileAlt } from "react-icons/fa";
