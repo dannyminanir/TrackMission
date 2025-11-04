@@ -87,12 +87,15 @@ const AdminSidebar: React.FC = () => {
                             ))}
                         </div>
                         {/* Logout Button */}
-                        <button
+                        <div className="mt-20">
+                            <button
                                onClick={handleLogout}
                                className=" bg-accent-600 text-white font-semibold py-2 rounded-2xl w-full flex items-center justify-center gap-2 hover:bg-accent-700 transition"
                              >
                               <MdLogout size={24} /> Logout
                              </button>
+                        </div>
+                        
                     </div>
                 </div>
             </aside>

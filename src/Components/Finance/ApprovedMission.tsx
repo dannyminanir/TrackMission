@@ -1,58 +1,87 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "../../redux/store";
+import {
+  fetchFinanceManagerMissions,
+  approveMissionByFinance,
+  rejectMissionByFinance,
+  deleteMission,
+} from "../../redux/EmployeeRedux/EmpMissions";
 import HeaderFin from "./HeaderFin";
 import FinanceSidebar from "./FinanceSidebar";
-import { FaSearch } from "react-icons/fa";
+import { FaSearch, FaEye, FaTrash } from "react-icons/fa";
 
 const ApprovedMission: React.FC = () => {
-  const missions = [
-    {
-      employee: "John Smith",
-      position: "Sales Manager",
-      purpose: "Client Technical Review",
-      location: "Huye, Tumba",
-      status: "Approved",
-      duration: "24-12-2025 - 31-12-2025",
-      budget: "1.2 M",
-    },
-    {
-      employee: "John Smith",
-      position: "Sales Manager",
-      purpose: "Client Technical Review",
-      location: "Huye, Tumba",
-      status: "In Progress",
-      duration: "24-12-2025 - 31-12-2025",
-      budget: "1.2 M",
-    },
-    {
-      employee: "John Smith",
-      position: "Sales Manager",
-      purpose: "Client Technical Review",
-      location: "Huye, Tumba",
-      status: "Completed",
-      duration: "24-12-2025 - 31-12-2025",
-      budget: "1.2 M",
-    },
-    {
-      employee: "John Smith",
-      position: "Sales Manager",
-      purpose: "Client Technical Review",
-      location: "Huye, Tumba",
-      status: "Pending Review",
-      duration: "24-12-2025 - 31-12-2025",
-      budget: "1.2 M",
-    },
-  ];
+  const dispatch = useDispatch<AppDispatch>();
+  const { missions, loading, error } = useSelector(
+    (state: RootState) => state.EmployeeMissions
+  );
+
+  const [selectedMission, setSelectedMission] = useState<any>(null);
+  const [showModal, setShowModal] = useState(false);
+  const [showApproveModal, setShowApproveModal] = useState(false);
+  const [showRejectConfirm, setShowRejectConfirm] = useState(false);
+  const [financeData, setFinanceData] = useState({
+    accommodationAmount: 0,
+    transportAmount: 0,
+    dailyAllowanceAmount: 0,
+    comment: "",
+  });
+
+  useEffect(() => {
+    dispatch(fetchFinanceManagerMissions());
+  }, [dispatch]);
+
+  const handleView = (mission: any) => {
+    setSelectedMission(mission);
+    setShowModal(true);
+  };
+
+  const handleDelete = (id: string) => {
+    if (window.confirm("Are you sure you want to delete this mission?")) {
+      dispatch(deleteMission(id)).then(() =>
+        dispatch(fetchFinanceManagerMissions())
+      );
+    }
+  };
+
+const handleApproveSubmit = () => {
+  if (!selectedMission?.actionId) {
+    console.error("No actionId found for this mission!");
+    alert("This mission has no previous action — cannot approve yet.");
+    return;
+  }
+
+  dispatch(
+    approveMissionByFinance({
+      actionId: selectedMission.actionId, // ✅ use flattened field
+      ...financeData,
+    })
+  ).then(() => {
+    setShowApproveModal(false);
+    setShowModal(false);
+    dispatch(fetchFinanceManagerMissions());
+  });
+};
+
+
+  const handleReject = () => {
+    if (!selectedMission) return;
+    dispatch(rejectMissionByFinance(selectedMission.id)).then(() => {
+      setShowRejectConfirm(false);
+      setShowModal(false);
+      dispatch(fetchFinanceManagerMissions());
+    });
+  };
 
   const getStatusStyle = (status: string) => {
-    switch (status.toLowerCase()) {
-      case "approved":
+    switch (status?.toLowerCase()) {
+      case "manager_approved":
         return "bg-blue-100 text-blue-600";
-      case "in progress":
-        return "bg-yellow-100 text-yellow-600";
-      case "completed":
+      case "financial_approved":
         return "bg-green-100 text-green-600";
-      case "pending review":
-        return "bg-orange-100 text-orange-600";
+      case "rejected":
+        return "bg-red-100 text-red-600";
       default:
         return "bg-gray-100 text-gray-600";
     }
@@ -64,104 +93,249 @@ const ApprovedMission: React.FC = () => {
       <div className="flex-1 flex flex-col mt-20 ml-65">
         <HeaderFin />
 
-        {/* Page Header */}
         <div className="px-8 mt-6">
           <h1 className="bg-gradient-to-r w-full from-primaryColor-10 to-accent-10 text-lg font-semibold text-black px-5 py-3 rounded-xl shadow inline-block">
             Approved Missions
           </h1>
         </div>
 
-        {/* Search + Filters */}
         <div className="px-8 mt-6 bg-white rounded-2xl p-3 lg:ml-8 mr-7 flex gap-5 justify-between items-center">
           <div className="flex items-center border border-gray-400 bg-blue-50 rounded-xl shadow px-3 w-full sm:w-96">
-            <FaSearch className="text-gray-400 " />
+            <FaSearch className="text-gray-400" />
             <input
               type="text"
               placeholder="Search"
               className="w-full py-2 outline-none text-sm text-gray-600"
             />
           </div>
-
-         <div className="flex gap-5">
-             <select className="bg-blue-50 border border-gray-400 shadow rounded-xl px-3 py-2 text-sm text-gray-600">
-            <option>All Status</option>
-            <option>Approved</option>
-            <option>In Progress</option>
-            <option>Completed</option>
-            <option>Pending Review</option>
-          </select>
-
-          <select className="bg-blue-50 border border-gray-400 shadow rounded-xl px-3 py-2 text-sm text-gray-600">
-            <option>All Departments</option>
-            <option>Sales</option>
-            <option>Finance</option>
-            <option>IT</option>
-          </select>
-         </div>
         </div>
 
-        {/* Missions Table */}
         <div className="bg-white shadow-md rounded-xl mx-8 mt-6 p-4">
           <h2 className="text-gray-800 font-semibold mb-4">Missions</h2>
 
-          <div className="overflow-x-auto">
-            <table className="min-w-full text-sm text-left text-gray-600">
-              <thead className="border-b text-gray-500">
-                <tr>
-                  <th className="py-3 px-4">Employee</th>
-                  <th className="py-3 px-4">Position</th>
-                  <th className="py-3 px-4">Mission Purpose</th>
-                  <th className="py-3 px-4">Location</th>
-                  <th className="py-3 px-4">Status</th>
-                  <th className="py-3 px-4">Duration</th>
-                  <th className="py-3 px-4">Budget</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {missions.map((m, i) => (
-                  <tr
-                    key={i}
-                    className="border-b last:border-none hover:bg-gray-50 transition"
-                  >
-                    <td className="py-3 px-4">
-                      <div>
-                        <span className="font-medium text-sm text-gray-800">{m.employee}</span>
-                        <div className="text-xs text-gray-400">Sales</div>
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">{m.position}</td>
-                    <td className="py-3 px-4">{m.purpose}</td>
-                    <td className="py-3 px-4">{m.location}</td>
-                    <td className="py-3 px-4">
-                      <span
-                        className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusStyle(
-                          m.status
-                        )}`}
-                      >
-                        {m.status}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4">{m.duration}</td>
-                    <td className="py-3 px-4">{m.budget}</td>
-                    <td className="py-3 px-4 text-right">
-                      <button className="text-gray-500 hover:text-gray-700">
-                        &#x22EE;
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          {loading && (
+            <div className="text-center text-gray-400 py-6">Loading missions...</div>
+          )}
+          {error && <div className="text-center text-red-500 py-6">{error}</div>}
 
-            {missions.length === 0 && (
+          {!loading && missions && missions.length > 0 ? (
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-sm text-left text-gray-600">
+                <thead className="border-b text-gray-500">
+                  <tr>
+                    <th className="py-3 px-4">Employee</th>
+                    <th className="py-3 px-4">Position</th>
+                    <th className="py-3 px-4">Mission Title</th>
+                    <th className="py-3 px-4">Location</th>
+                    <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4">Duration</th>
+                    <th className="py-3 px-4">Budget</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {missions.map((m: any, i: number) => (
+                    <tr
+                      key={i}
+                      className="border-b last:border-none hover:bg-gray-50 transition"
+                    >
+                      <td className="py-3 px-4">
+                        <div>
+                          <span className="font-medium text-sm text-gray-800">
+                            {m.user?.fullName || "—"}
+                          </span>
+                          <div className="text-xs text-gray-400">
+                            {m.jobPosition || "—"}
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4">{m.jobPosition || "—"}</td>
+                      <td className="py-3 px-4">{m.missionTitle}</td>
+                      <td className="py-3 px-4">{m.location}</td>
+                      <td className="py-3 px-4">
+                        <span
+                          className={`px-3 py-1 rounded-full text-xs font-medium ${getStatusStyle(
+                            m.status
+                          )}`}
+                        >
+                          {m.status}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4">
+                        {new Date(m.startDate).toLocaleDateString()} -{" "}
+                        {new Date(m.endDate).toLocaleDateString()}
+                      </td>
+                      <td className="py-3 px-4">
+                        {m.totalAmount ? `${m.totalAmount.toLocaleString()} RWF` : "—"}
+                      </td>
+                      <td className="py-3 px-4 text-right flex gap-3 justify-end">
+                        <button
+                          onClick={() => handleView(m)}
+                          className="text-blue-600 hover:text-blue-800"
+                        >
+                          <FaEye />
+                        </button>
+                        <button
+                          onClick={() => handleDelete(m.id)}
+                          className="text-red-600 hover:text-red-800"
+                        >
+                          <FaTrash />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            !loading && (
               <div className="text-center text-gray-400 py-6">
                 No missions found.
               </div>
-            )}
-          </div>
+            )
+          )}
         </div>
       </div>
+
+      {/* 🔍 Mission Details Modal */}
+      {showModal && selectedMission && (
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl shadow-lg w-[90%] max-w-2xl p-6 relative">
+            <h2 className="text-lg font-semibold mb-4">
+              Mission Details - {selectedMission.missionTitle}
+            </h2>
+            <div className="space-y-2 text-sm">
+              <p><strong>Employee:</strong> {selectedMission.user?.fullName}</p>
+              <p><strong>Position:</strong> {selectedMission.jobPosition}</p>
+              <p><strong>Location:</strong> {selectedMission.location}</p>
+              <p><strong>Status:</strong> {selectedMission.status}</p>
+              <p><strong>Description:</strong> {selectedMission.missionDescription}</p>
+              <p>
+                <strong>Duration:</strong>{" "}
+                {new Date(selectedMission.startDate).toLocaleDateString()} -{" "}
+                {new Date(selectedMission.endDate).toLocaleDateString()}
+              </p>
+            </div>
+
+            <div className="flex justify-end gap-3 mt-6">
+              {selectedMission.status === "manager_approved" && (
+                <>
+                  <button
+                    onClick={() => setShowApproveModal(true)}
+                    className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
+                  >
+                    Approve
+                  </button>
+                  <button
+                    onClick={() => setShowRejectConfirm(true)}
+                    className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700"
+                  >
+                    Reject
+                  </button>
+                </>
+              )}
+              <button
+                onClick={() => setShowModal(false)}
+                className="bg-gray-400 text-white px-4 py-2 rounded-lg hover:bg-gray-500"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ✅ Approve Modal */}
+      {showApproveModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 w-[90%] max-w-md shadow-lg">
+            <h2 className="text-lg font-semibold mb-4">Approve Mission</h2>
+            <div className="space-y-3">
+              Accommodation Amount
+              <input
+              
+                type="number"
+                placeholder="Accommodation Amount"
+                value={financeData.accommodationAmount}
+                onChange={(e) =>
+                  setFinanceData({ ...financeData, accommodationAmount: +e.target.value })
+                }
+                className="w-full border p-2 rounded"
+              />
+              Transport Amount
+              <input
+                type="number"
+                placeholder="Transport Amount"
+                value={financeData.transportAmount}
+                onChange={(e) =>
+                  setFinanceData({ ...financeData, transportAmount: +e.target.value })
+                }
+                className="w-full border p-2 rounded"
+              />
+              Daily Allowance Amount
+              <input
+                type="number"
+                placeholder="Daily Allowance Amount"
+                value={financeData.dailyAllowanceAmount}
+                onChange={(e) =>
+                  setFinanceData({ ...financeData, dailyAllowanceAmount: +e.target.value })
+                }
+                className="w-full border p-2 rounded"
+              />
+              Comment
+              <textarea
+                placeholder="Comment"
+                value={financeData.comment}
+                onChange={(e) =>
+                  setFinanceData({ ...financeData, comment: e.target.value })
+                }
+                className="w-full border p-2 rounded"
+              ></textarea>
+            </div>
+
+            <div className="flex justify-end gap-3 mt-5">
+              <button
+                onClick={() => setShowApproveModal(false)}
+                className="bg-gray-400 text-white px-4 py-2 rounded-lg hover:bg-gray-500"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleApproveSubmit}
+                className="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700"
+              >
+                Confirm Approve
+              </button>
+
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ❌ Reject Confirmation */}
+      {showRejectConfirm && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 w-[90%] max-w-sm text-center shadow-lg">
+            <p className="text-lg font-medium mb-4">
+              Are you sure you want to reject this mission?
+            </p>
+            <div className="flex justify-center gap-4">
+              <button
+                onClick={() => setShowRejectConfirm(false)}
+                className="bg-gray-400 text-white px-4 py-2 rounded-lg hover:bg-gray-500"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleReject}
+                className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700"
+              >
+                Yes, Reject
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
