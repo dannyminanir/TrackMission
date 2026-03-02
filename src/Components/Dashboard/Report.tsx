@@ -5,6 +5,7 @@ import DragDrop from "../DragDrop";
 import { IoEyeOutline } from "react-icons/io5";
 import { LuFileCheck } from "react-icons/lu";
 import { FaEdit } from "react-icons/fa";
+import { MdDelete } from "react-icons/md";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
 import { MdLocationPin } from "react-icons/md";
@@ -37,12 +38,13 @@ const Report: React.FC = () => {
   const [showForm, setShowForm] = useState(false);
   const [selectedMission, setSelectedMission] = useState<any | null>(null);
   const [open, setOpen] = useState(false);
+  const [editingReport, setEditingReport] = useState<any | null>(null);
+  const [viewingDocument, setViewingDocument] = useState<string | null>(null);
 
   const dispatch = useDispatch<AppDispatch>();
-  // to get All reports
-  useEffect(() => {
-    dispatch(AllReports())
-  }, [dispatch]);
+  
+  // Removed AllReports() - we only fetch reports when a mission is selected
+  // This prevents showing other users' reports
 
   const approvedCompletedMissions = Array.isArray(missions)
     ? missions.filter((m) =>
@@ -52,7 +54,18 @@ const Report: React.FC = () => {
     )
     : [];
 
-
+  // Restore selected mission from localStorage on mount
+  useEffect(() => {
+    const savedMissionId = localStorage.getItem('selectedMissionId');
+    if (savedMissionId && approvedCompletedMissions.length > 0) {
+      const missionArray = Array.isArray(missions) ? missions : missions.missions;
+      const found = missionArray.find((m: any) => m.id === savedMissionId);
+      if (found) {
+        setSelectedMission(found);
+        dispatch(fetchReportsByMissionId(savedMissionId));
+      }
+    }
+  }, [missions, dispatch]);
 
   useEffect(() => {
     if (selectedMission) {
@@ -69,6 +82,8 @@ const Report: React.FC = () => {
       const missionArray = Array.isArray(missions) ? missions : missions.missions;
       const found = missionArray.find((m: any) => m.id === missionId) ?? null;
       setSelectedMission(found);
+      // Save selected mission to localStorage
+      localStorage.setItem('selectedMissionId', missionId);
       await dispatch(fetchReportsByMissionId(missionId)).unwrap?.();
     } catch (error) {
       console.error("Error fetching reports:", error);
@@ -79,6 +94,18 @@ const Report: React.FC = () => {
     const newErrors: typeof errors = {};
     if (!formData.date) {
       newErrors.date = "Date is required.";
+    } else {
+      // Check if a report already exists for this date (only for new reports)
+      if (!editingReport) {
+        const existingReport = reports.find((r: any) => {
+          const reportDate = new Date(r.date).toISOString().split('T')[0];
+          return reportDate === formData.date;
+        });
+        
+        if (existingReport) {
+          newErrors.date = "A report already exists for this date. Please complete or delete the existing report first.";
+        }
+      }
     }
     if (!formData.activities.trim()) {
       newErrors.activities = "Daily activities are required.";
@@ -86,7 +113,8 @@ const Report: React.FC = () => {
     if (!formData.description.trim()) {
       newErrors.description = "Document description is required.";
     }
-    if (uploadedFiles.length === 0) {
+    // Only require files for new reports, not edits
+    if (!editingReport && uploadedFiles.length === 0) {
       newErrors.files = "At least one file must be uploaded.";
     }
     setErrors(newErrors);
@@ -96,16 +124,35 @@ const Report: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) return;
+    
     const reportData = new FormData();
     reportData.append("description", formData.description);
     reportData.append("date", formData.date);
     reportData.append("dailyActivity", formData.activities);
-    reportData.append("missionId", selectedMission.id);
+    
+    if (!editingReport) {
+      reportData.append("missionId", selectedMission.id);
+    }
+    
     if(uploadedFiles.length > 0){
       reportData.append("document", uploadedFiles[0]);
     }
+    
     try {
-      await dispatch(createDailyReport(reportData)).unwrap();
+      if (editingReport) {
+        // Update existing report
+        await fetch(`http://localhost:5000/api/reports/${editingReport.id}`, {
+          method: 'PATCH',
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          },
+          body: reportData
+        });
+      } else {
+        // Create new report
+        await dispatch(createDailyReport(reportData)).unwrap();
+      }
+      
       setOpen(false);
       setFormData({
         description: "",
@@ -115,15 +162,66 @@ const Report: React.FC = () => {
       });
       setUploadedFiles([]);
       setShowForm(false);
+      setEditingReport(null);
+      
       if (selectedMission) {
         dispatch(fetchReportsByMissionId(selectedMission.id)).unwrap?.();
       }
     } catch (error) {
-      console.error("Error creating report:", error);
+      console.error("Error saving report:", error);
     }
   };
   const removeFile = (index: number) => {
     setUploadedFiles((prev) => prev.filter((_, i) => i !== index));
+  };
+
+  const handleViewDocument = (report: any) => {
+    // Check multiple possible document field names
+    const documentUrl = report.filePath || report.document || report.documents;
+    
+    if (documentUrl) {
+      // If it's a relative path, prepend the backend URL
+      const fullUrl = documentUrl.startsWith('http') 
+        ? documentUrl 
+        : `http://localhost:5000/${documentUrl}`;
+      setViewingDocument(fullUrl);
+    } else {
+      alert("No document available for this report");
+    }
+  };
+
+  const handleEditReport = (report: any) => {
+    setEditingReport(report);
+    setFormData({
+      description: report.description,
+      date: report.date.split('T')[0], // Format date for input
+      activities: report.dailyActivity,
+      notes: report.notes || "",
+    });
+    setShowForm(true);
+  };
+
+  const handleDeleteReport = async (reportId: string) => {
+    if (!window.confirm("Are you sure you want to delete this report?")) {
+      return;
+    }
+
+    try {
+      await fetch(`http://localhost:5000/api/reports/${reportId}`, {
+        method: 'DELETE',
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`
+        }
+      });
+
+      // Refresh reports after deletion
+      if (selectedMission) {
+        dispatch(fetchReportsByMissionId(selectedMission.id));
+      }
+    } catch (error) {
+      console.error("Error deleting report:", error);
+      alert("Failed to delete report");
+    }
   };
 
   const ReportCard = ({ report }: { report: any }) => (
@@ -145,13 +243,26 @@ const Report: React.FC = () => {
       </div>
 
       <div className="flex justify-between space-x-4 pt-4 border-t border-gray-200">
-        <button className="flex-1 flex items-center justify-center gap-2 px-8 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
+        <button 
+          onClick={() => handleViewDocument(report)}
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
           <IoEyeOutline size={20} />
           View Doc
         </button>
-        <button className="flex-1 flex items-center justify-center gap-2 px-2 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50">
+        <button 
+          onClick={() => handleEditReport(report)}
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
           <FaEdit />
           Edit
+        </button>
+        <button 
+          onClick={() => handleDeleteReport(report.id)}
+          className="flex-1 flex items-center justify-center gap-2 px-4 py-2 border border-red-300 rounded-md shadow-sm text-sm font-medium text-red-600 hover:bg-red-50"
+        >
+          <MdDelete size={18} />
+          Delete
         </button>
       </div>
     </div>
@@ -236,9 +347,19 @@ const Report: React.FC = () => {
 
 
       <Modal
-        title={`Add New Report for ${selectedMission?.missionTitle}`}
+        title={editingReport ? `Edit Report for ${selectedMission?.missionTitle}` : `Add New Report for ${selectedMission?.missionTitle}`}
         open={showForm}
-        onCancel={() => setShowForm(false)}
+        onCancel={() => {
+          setShowForm(false);
+          setEditingReport(null);
+          setFormData({
+            description: "",
+            date: "",
+            activities: "",
+            notes: "",
+          });
+          setUploadedFiles([]);
+        }}
         footer={null} 
         centered
       >
@@ -295,7 +416,17 @@ const Report: React.FC = () => {
             <button
               type="button"
               className="bg-transparent text-red-500 border border-red-500 rounded px-4 py-2 mt-3"
-              onClick={() => setShowForm(false)}
+              onClick={() => {
+                setShowForm(false);
+                setEditingReport(null);
+                setFormData({
+                  description: "",
+                  date: "",
+                  activities: "",
+                  notes: "",
+                });
+                setUploadedFiles([]);
+              }}
             >
               Cancel
             </button>
@@ -304,10 +435,46 @@ const Report: React.FC = () => {
               disabled={loading}
               className="bg-blue-500 text-white rounded px-4 py-2 mt-3"
             >
-              {loading ? "Saving..." : "Save Report"}
+              {loading ? "Saving..." : editingReport ? "Update Report" : "Save Report"}
             </button>
           </div>
         </form>
+      </Modal>
+
+      {/* Document Viewer Modal */}
+      <Modal
+        title="View Document"
+        open={!!viewingDocument}
+        onCancel={() => setViewingDocument(null)}
+        footer={null}
+        width={800}
+        centered
+      >
+        {viewingDocument && (
+          <div className="flex flex-col items-center">
+            {viewingDocument.endsWith('.pdf') ? (
+              <iframe
+                src={viewingDocument}
+                className="w-full h-[600px] border"
+                title="Document Viewer"
+              />
+            ) : (
+              <img
+                src={viewingDocument}
+                alt="Document"
+                className="max-w-full h-auto"
+              />
+            )}
+            <a
+              href={viewingDocument}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-4 text-blue-600 hover:underline"
+            >
+              Open in new tab
+            </a>
+          </div>
+        )}
       </Modal>
 
     </div>

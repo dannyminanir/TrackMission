@@ -8,24 +8,22 @@ import { BsGraphUp } from "react-icons/bs";
 
 const Working: React.FC = () => {
     return (
-        <div className="flex mt-20 justify-center">
-            <div className="w-full p-[120px] h-[500px]">
+        <section className="flex mt-20 justify-center px-4">
+            <div className="w-full max-w-6xl py-12 sm:py-16">
                 {/* Header */}
                 <div className="flex justify-center">
-                    <div className="text-center">
-                        <h1 className="text-3xl font-bold">How it works</h1>
-                        <p className="text-2xl text-gray-600 p-5">
-                            A simple four-step process from mission request to expense tracking
+                    <div className="text-center max-w-2xl">
+                        <h1 className="text-2xl sm:text-3xl font-bold">How it works</h1>
+                        <p className="text-base sm:text-lg text-gray-600 mt-4">
+                            A simple four-step process from mission request to expense tracking.
                         </p>
                     </div>
                 </div>
 
                 {/* Cards */}
+                <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
-
-                <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-6">
-
-                    <div className="p-6 rounded-lg bg-white shadow-sm flex flex-col items-center gap-4 w-[250px] mx-auto">
+                    <div className="p-6 rounded-lg bg-white shadow-sm flex flex-col items-center gap-4 w-full max-w-xs mx-auto">
                         <div className=" ">
                             <IoDocumentText size={50} className=" text-primaryColor-500" />
                         </div>
@@ -38,7 +36,7 @@ const Working: React.FC = () => {
                     </div>
 
 
-                    <div className="p-6 rounded-lg bg-white shadow-sm flex flex-col items-center gap-4 w-[250px] mx-auto">
+                    <div className="p-6 rounded-lg bg-white shadow-sm flex flex-col items-center gap-4 w-full max-w-xs mx-auto">
                         <div className=" ">
                             <FaCheck size={50} className="text-accent-500" />
                         </div>
@@ -51,7 +49,7 @@ const Working: React.FC = () => {
                     </div>
 
 
-                    <div className="p-6 rounded-lg bg-white shadow-sm flex flex-col items-center gap-4 w-[250px] mx-auto">
+                    <div className="p-6 rounded-lg bg-white shadow-sm flex flex-col items-center gap-4 w-full max-w-xs mx-auto">
                         <div className="">
                              <RiMoneyDollarCircleLine  size={50} className="" />
                         </div>
@@ -64,7 +62,7 @@ const Working: React.FC = () => {
                     </div>
 
                     {/* Card 4 */}
-                    <div className="p-6 rounded-lg bg-white shadow-sm flex flex-col items-center gap-4 w-[250px] mx-auto">
+                    <div className="p-6 rounded-lg bg-white shadow-sm flex flex-col items-center gap-4 w-full max-w-xs mx-auto">
                         <div className=" ">
                              <BsGraphUp size={50} className="text-[#FFB361]" />
                         </div>
@@ -77,7 +75,7 @@ const Working: React.FC = () => {
                     </div>
                 </div>
             </div>
-        </div>
+        </section>
     );
 };
 

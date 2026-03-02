@@ -19,44 +19,50 @@ const FinanceDashboard: React.FC = () => {
 
     return (
         <>
-            <div className="w-[1400px]">
-                <HeaderFin />
-            </div>
-            <div className={`flex gap-70 mt-20 ${twTheme("bg-[#E6EAF5]", "bg-gray-900")}`}>
-                <FinanceSidebar />
+            <HeaderFin />
+            <div
+              className={`flex mt-20 min-h-screen ${twTheme(
+                "bg-[#E6EAF5]",
+                "bg-gray-900"
+              )}`}
+            >
+              <FinanceSidebar />
 
-                <main className={`min-h-screen ${twTheme("", "bg-gray-900")}`}>
-                    <div className="">
-                        <Budget />
+              <main
+                className={`flex-1 px-4 py-4 ${twTheme(
+                  "",
+                  "bg-gray-900"
+                )}`}
+              >
+                <div className="max-w-7xl mx-auto space-y-6">
+                  <Budget />
+
+                  <div className="flex flex-col lg:flex-row gap-6">
+                    <div className="w-full lg:w-1/3">
+                      <SpendingsChart />
                     </div>
-                    <div className="flex gap-10  ">
-
-                        <div className="w-[350px]">
-                            <SpendingsChart />
-                        </div>
-                        <div className="w-[350px]">
-                            <MissionTrends />
-                        </div>
-
-                        <div className="w-[280px]">
-                            <BudgetAlerts />
-                        </div>
-
+                    <div className="w-full lg:w-1/3">
+                      <MissionTrends />
                     </div>
-                    <div className="grid grid-cols-2  mt-10">
-                        <div className="">
-                            <MissionStatusList />
-                        </div>
-                        <div className="b w-[522px] rounded-2xl">
-                            <AIAnalytics />
-                        </div>
+                    <div className="w-full lg:w-1/3">
+                      <BudgetAlerts />
                     </div>
-                    <div className="mt-10">
-                        <ExpenseComparison/>
+                  </div>
+
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
+                    <div>
+                      <MissionStatusList />
                     </div>
+                    <div className="rounded-2xl">
+                      <AIAnalytics />
+                    </div>
+                  </div>
 
-
-                </main>
+                  <div className="mt-4">
+                    <ExpenseComparison />
+                  </div>
+                </div>
+              </main>
             </div>
         </>
     );

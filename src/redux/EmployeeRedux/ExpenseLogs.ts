@@ -39,8 +39,9 @@ export const uploadExpenseLog = createAsyncThunk(
             });
             return res.data;
         } catch (error: any) {
+            console.error("Upload expense error details:", error.response?.data);
             return rejectWithValue(
-                error.response?.data?.message || "Something went wrong"
+                error.response?.data?.message || error.message || "Something went wrong"
             );
         }
     }

@@ -123,31 +123,102 @@ const RequestManager: React.FC = () => {
   const [missions, setMissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchMissions = async () => {
-      try {
-        const token = localStorage.getItem("token"); // ✅ get token
-        const res = await axios.get(
-          "http://localhost:5000/api/reports/",
-          {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          }
-        );
-        setMissions(res.data.data || []);
-      } catch (err) {
-        console.error("Error fetching missions:", err);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchMissions = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const res = await axios.get(
+        "http://localhost:5000/api/missions/manager",
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+      // Filter for pending missions only
+      const pendingMissions = (res.data.data || []).filter(
+        (m: any) => m.status === "pending"
+      );
+      setMissions(pendingMissions);
+    } catch (err) {
+      console.error("Error fetching missions:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchMissions();
   }, []);
 
+  const handleApprove = async (missionId: string) => {
+    if (!window.confirm("Are you sure you want to approve this mission?")) return;
+    
+    try {
+      const token = localStorage.getItem("token");
+      const response = await axios.post(
+        `http://localhost:5000/api/actions/create`,
+        { 
+          missionId: missionId,
+          action: "Approve",
+          comment: "Approved by manager"
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      
+      if (response.status === 201) {
+        alert("Mission approved successfully!");
+        // Refresh the list
+        await fetchMissions();
+      }
+    } catch (error: any) {
+      console.error("Error approving mission:", error);
+      const errorMessage = error.response?.data?.message || "Failed to approve mission. Please try again.";
+      alert(errorMessage);
+    }
+  };
+
+  const handleReject = async (missionId: string) => {
+    const reason = prompt("Please provide a reason for rejection:");
+    if (!reason) return; // User cancelled
+    
+    if (!window.confirm("Are you sure you want to reject this mission?")) return;
+    
+    try {
+      const token = localStorage.getItem("token");
+      const response = await axios.post(
+        `http://localhost:5000/api/actions/create`,
+        { 
+          missionId: missionId,
+          action: "Reject",
+          comment: reason
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+        }
+      );
+      
+      if (response.status === 201) {
+        alert("Mission rejected successfully!");
+        // Refresh the list
+        await fetchMissions();
+      }
+    } catch (error: any) {
+      console.error("Error rejecting mission:", error);
+      const errorMessage = error.response?.data?.message || "Failed to reject mission. Please try again.";
+      alert(errorMessage);
+    }
+  };
+
   const filteredMissions = missions.filter((m) =>
-    m.title?.toLowerCase().includes(searchTerm.toLowerCase())
+    m.missionTitle?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   return (
@@ -182,21 +253,21 @@ const RequestManager: React.FC = () => {
             filteredMissions.map((m, idx) => (
               <MissionCard
                 key={idx}
-                initials={m.name ? m.name.charAt(0).toUpperCase() : "U"}
-                name={m.name || "Unknown"}
-                role={m.role || "Employee"}
-                title={m.title || "No Title"}
+                initials={m.fullName ? m.fullName.charAt(0).toUpperCase() : "U"}
+                name={m.fullName || "Unknown"}
+                role={m.jobPosition || "Employee"}
+                title={m.missionTitle || "No Title"}
                 location={m.location || "Unknown"}
-                dateRange={`${m.startDate || ""} - ${m.endDate || ""}`}
+                dateRange={`${m.startDate ? new Date(m.startDate).toLocaleDateString() : ""} - ${m.endDate ? new Date(m.endDate).toLocaleDateString() : ""}`}
                 status={(m.status as MissionStatus) || "pending"}
-                onApprove={() => console.log("Approve", m.id)}
-                onReject={() => console.log("Reject", m.id)}
+                onApprove={() => handleApprove(m.id)}
+                onReject={() => handleReject(m.id)}
                 onDetails={() => console.log("Details", m.id)}
               />
             ))
           ) : (
             <p className="text-center text-gray-500 col-span-2">
-              No missions found
+              No pending missions found
             </p>
           )}
         </ul>

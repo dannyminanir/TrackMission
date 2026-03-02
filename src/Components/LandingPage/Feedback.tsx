@@ -6,13 +6,13 @@ import { FaStar } from "react-icons/fa6";
 
 const Feedback: React.FC = () => {
     return (
-        <div className="flex  justify-center">
-            <div className=" w-full  bg-primaryColor-600  p-[120px] h-[600px]">
+        <section className="flex justify-center px-4">
+            <div className="w-full max-w-6xl bg-primaryColor-600 py-12 sm:py-16 rounded-3xl">
                 {/* Header */}
-                <div className="flex justify-center">
-                    <div className="text-center text-white">
-                        <h1 className="text-3xl font-bold">What Our Users Say</h1>
-                        <p className="  mt-5">
+                <div className="flex justify-center px-4">
+                    <div className="text-center text-white max-w-2xl">
+                        <h1 className="text-2xl sm:text-3xl font-bold">What Our Users Say</h1>
+                        <p className="mt-4 text-sm sm:text-base">
                            Trusted by companies of all sizes to streamline their mission management
                         </p>
                     </div>
@@ -21,9 +21,9 @@ const Feedback: React.FC = () => {
                 {/* Cards */}
 
 
-                <div className=" mt-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 px-4">
 
-                    <div className="p-6  bg-white rounded-lg shadow-sm flex flex-col items-start gap-4 w-[320px] mx-auto">
+                    <div className="p-6 bg-white rounded-lg shadow-sm flex flex-col items-start gap-4 w-full max-w-sm mx-auto">
                        
                         <div className="flex flex-col items-start">
                             {/* Stars Row */}
@@ -51,7 +51,7 @@ const Feedback: React.FC = () => {
                     </div>
 
 
-                    <div className="p-6  bg-white rounded-lg shadow-sm flex flex-col items-start gap-4 w-[320px] mx-auto">
+                    <div className="p-6 bg-white rounded-lg shadow-sm flex flex-col items-start gap-4 w-full max-w-sm mx-auto">
                       
                         <div className="flex flex-col items-start">
                             {/* Stars Row */}
@@ -79,7 +79,7 @@ const Feedback: React.FC = () => {
                     </div>
 
 
-                    <div className="p-6 bg-white rounded-lg shadow-sm flex flex-col items-start gap-4 w-[320px] mx-auto">
+                    <div className="p-6 bg-white rounded-lg shadow-sm flex flex-col items-start gap-4 w-full max-w-sm mx-auto">
                         
                         <div className="flex flex-col items-start">
                             {/* Stars Row */}
@@ -109,7 +109,7 @@ const Feedback: React.FC = () => {
 
                 </div>
             </div>
-        </div>
+        </section>
     );
 };
 

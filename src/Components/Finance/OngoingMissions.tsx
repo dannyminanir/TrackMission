@@ -1,61 +1,87 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import HeaderFin from "./HeaderFin";
 import FinanceSidebar from "./FinanceSidebar";
 import { FaSearch, FaMapMarkerAlt, FaCalendarAlt, FaDollarSign } from "react-icons/fa";
 
+interface Mission {
+  id: string;
+  missionTitle: string;
+  fullName: string;
+  jobPosition: string;
+  location: string;
+  startDate: string;
+  endDate: string;
+  status: string;
+}
+
 const OngoingMissions: React.FC = () => {
-  const missions = [
-    {
-      name: "Sarah Johnson",
-      role: "Marketing Manager",
-      title: "Mission Title",
-      location: "Location",
-      startDate: "Jan 12,2025",
-      endDate: "Jan 12,2025",
-      progressDay: 6,
-      totalDays: 7,
-      budgetPercent: 70,
-      totalSpent: "RF800k",
-      totalBudget: "RF 1.2 M",
-      status: "On Track",
-      expenses: [
-        { label: "Accommodation", spent: 120, limit: 200 },
-        { label: "Transport", spent: 120, limit: 200 },
-        { label: "Meal", spent: 120, limit: 200 },
-        { label: "Others", spent: 120, limit: 200 },
-      ],
-    },
-    {
-      name: "Sarah Johnson",
-      role: "Marketing Manager",
-      title: "Mission Title",
-      location: "Location",
-      startDate: "Jan 12,2025",
-      endDate: "Jan 12,2025",
-      progressDay: 7,
-      totalDays: 7,
-      budgetPercent: 104,
-      totalSpent: "RF800k",
-      totalBudget: "RF 1.2 M",
-      status: "Over Budget",
-      expenses: [
-        { label: "Accommodation", spent: 120, limit: 200 },
-        { label: "Transport", spent: 120, limit: 200 },
-        { label: "Meal", spent: 220, limit: 200 },
-        { label: "Others", spent: 210, limit: 200 },
-      ],
-    },
-  ];
+  const [missions, setMissions] = useState<Mission[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  useEffect(() => {
+    fetchOngoingMissions();
+  }, []);
+
+  const fetchOngoingMissions = async () => {
+    try {
+      const token = localStorage.getItem("token");
+      const response = await fetch("http://localhost:5000/api/missions/finance-manager", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+      if (response.ok && data.data) {
+        // Filter for ongoing missions: financial_approved status and end date hasn't passed
+        const now = new Date();
+        const ongoing = data.data.filter((mission: Mission) => {
+          const endDate = new Date(mission.endDate);
+          return mission.status === "financial_approved" && endDate >= now;
+        });
+        setMissions(ongoing);
+      }
+    } catch (error) {
+      console.error("Error fetching ongoing missions:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const calculateProgress = (startDate: string, endDate: string) => {
+    const now = new Date().getTime();
+    const start = new Date(startDate).getTime();
+    const end = new Date(endDate).getTime();
+    
+    if (now < start) return 0;
+    if (now > end) return 100;
+    
+    return Math.round(((now - start) / (end - start)) * 100);
+  };
+
+  const calculateDaysElapsed = (startDate: string) => {
+    const now = new Date();
+    const start = new Date(startDate);
+    const diffTime = Math.abs(now.getTime() - start.getTime());
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  };
+
+  const calculateTotalDays = (startDate: string, endDate: string) => {
+    const start = new Date(startDate);
+    const end = new Date(endDate);
+    const diffTime = Math.abs(end.getTime() - start.getTime());
+    return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  };
+
+  const filteredMissions = missions.filter((mission) =>
+    mission.missionTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    mission.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    mission.location.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   const getStatusColor = (status: string) => {
-    switch (status.toLowerCase()) {
-      case "on track":
-        return "bg-green-50 text-green-600 border border-green-400";
-      case "over budget":
-        return "bg-red-50 text-red-600 border border-red-400";
-      default:
-        return "bg-gray-100 text-gray-600 border border-gray-300";
-    }
+    return "bg-green-50 text-green-600 border border-green-400";
   };
 
   return (
@@ -107,7 +133,9 @@ const OngoingMissions: React.FC = () => {
             <input
               type="text"
               placeholder="Search"
-              className="w-full py-2 outline-none text-sm text-gray-600"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full py-2 outline-none text-sm text-gray-600 bg-transparent"
             />
           </div>
 
@@ -130,107 +158,84 @@ const OngoingMissions: React.FC = () => {
         </div>
         {/* Missions Grid */}
         <div className="px-8 mt-8 grid sm:grid-cols-2 gap-6 pb-10">
-          {missions.map((m, i) => (
-            <div
-              key={i}
-              className="bg-white rounded-xl shadow border border-gray-200 p-5 hover:shadow-md transition"
-            >
-              {/* Header: Avatar + Name + Status */}
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-semibold">
-                    {m.name.split(" ")[0][0]}
-                    {m.name.split(" ")[1][0]}
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-gray-800">{m.name}</h3>
-                    <p className="text-sm text-gray-500">{m.role}</p>
-                  </div>
-                </div>
-                <span
-                  className={`text-xs font-medium px-3 py-1 rounded-full ${getStatusColor(
-                    m.status
-                  )}`}
-                >
-                  {m.status}
-                </span>
-              </div>
-
-              {/* Mission Info */}
-              <div className="mt-4 space-y-1 text-sm text-gray-700">
-                <div className="flex items-center gap-2">
-                  <FaMapMarkerAlt className="text-gray-500 text-xs" />
-                  <span>{m.title}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <FaCalendarAlt className="text-gray-500 text-xs" />
-                  <span>{m.startDate} - {m.endDate}</span>
-                </div>
-              </div>
-
-              {/* Progress Bars */}
-              <div className="mt-4">
-                <div className="flex justify-between text-xs text-gray-500 mb-1">
-                  <span>Mission Progress</span>
-                  <span>Day {m.progressDay} of {m.totalDays}</span>
-                </div>
-                <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                  <div
-                    className="h-1.5 bg-blue-600 rounded-full"
-                    style={{ width: `${(m.progressDay / m.totalDays) * 100}%` }}
-                  ></div>
-                </div>
-
-                <div className="flex justify-between text-xs text-gray-500 mt-3 mb-1">
-                  <span className="flex items-center gap-1">
-                    <FaDollarSign className="text-gray-500 text-xs" />
-                    Budget Utilization
-                  </span>
-                  <span>{m.budgetPercent}%</span>
-                </div>
-                <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
-                  <div
-                    className={`h-1.5 ${
-                      m.budgetPercent > 100 ? "bg-red-500" : "bg-green-500"
-                    } rounded-full`}
-                    style={{ width: `${Math.min(m.budgetPercent, 100)}%` }}
-                  ></div>
-                </div>
-              </div>
-
-              {/* Expenses Section */}
-              <div className="mt-4 grid grid-cols-4 gap-3 text-center">
-                {m.expenses.map((exp, idx) => (
-                  <div
-                    key={idx}
-                    className={`border rounded-lg py-2 ${
-                      exp.spent > exp.limit ? "border-red-400" : "border-gray-300"
-                    }`}
-                  >
-                    <p className="text-xs text-gray-500">{exp.label}</p>
-                    <p
-                      className={`text-sm font-medium ${
-                        exp.spent > exp.limit ? "text-red-500" : "text-gray-800"
-                      }`}
-                    >
-                      RF {exp.spent}k /{exp.limit}k
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Footer */}
-              <div className="mt-4 flex justify-between items-center border-t pt-3">
-                <p className="text-sm text-gray-500">
-                  Total Spent: <span className="font-medium text-gray-800">{m.totalSpent}</span> /
-                  {m.totalBudget}
-                </p>
-                <button className="text-sm font-medium text-blue-600 border border-blue-500 rounded-lg px-4 py-1 hover:bg-blue-50">
-                  View Details
-                </button>
-              </div>
+          {loading ? (
+            <div className="col-span-2 flex justify-center items-center h-64">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
             </div>
-          ))}
+          ) : filteredMissions.length === 0 ? (
+            <div className="col-span-2 text-center text-gray-400 py-6 bg-white rounded-xl">
+              No ongoing missions found.
+            </div>
+          ) : (
+            filteredMissions.map((m) => {
+              const progressPercent = calculateProgress(m.startDate, m.endDate);
+              const daysElapsed = calculateDaysElapsed(m.startDate);
+              const totalDays = calculateTotalDays(m.startDate, m.endDate);
+              
+              return (
+                <div
+                  key={m.id}
+                  className="bg-white rounded-xl shadow border border-gray-200 p-5 hover:shadow-md transition"
+                >
+                  {/* Header: Avatar + Name + Status */}
+                  <div className="flex justify-between items-center">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-semibold text-sm">
+                        {m.fullName.split(" ")[0]?.[0] || ""}
+                        {m.fullName.split(" ")[1]?.[0] || ""}
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-gray-800">{m.fullName}</h3>
+                        <p className="text-sm text-gray-500">{m.jobPosition}</p>
+                      </div>
+                    </div>
+                    <span
+                      className={`text-xs font-medium px-3 py-1 rounded-full ${getStatusColor(
+                        "On Track"
+                      )}`}
+                    >
+                      On Track
+                    </span>
+                  </div>
+
+                  {/* Mission Info */}
+                  <div className="mt-4 space-y-1 text-sm text-gray-700">
+                    <div className="flex items-center gap-2">
+                      <FaMapMarkerAlt className="text-gray-500 text-xs" />
+                      <span>{m.missionTitle} - {m.location}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <FaCalendarAlt className="text-gray-500 text-xs" />
+                      <span>
+                        {new Date(m.startDate).toLocaleDateString()} - {new Date(m.endDate).toLocaleDateString()}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Progress Bars */}
+                  <div className="mt-4">
+                    <div className="flex justify-between text-xs text-gray-500 mb-1">
+                      <span>Mission Progress</span>
+                      <span>Day {daysElapsed} of {totalDays}</span>
+                    </div>
+                    <div className="h-1.5 bg-gray-200 rounded-full overflow-hidden">
+                      <div
+                        className="h-1.5 bg-blue-600 rounded-full"
+                        style={{ width: `${progressPercent}%` }}
+                      ></div>
+                    </div>
+                  </div>
+
+                  {/* Footer */}
+                  <div className="mt-4 flex justify-end items-center border-t pt-3">
+                    <button className="text-sm font-medium text-blue-600 border border-blue-500 rounded-lg px-4 py-1 hover:bg-blue-50">
+                      View Details
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
         </div>
       </div>
     </div>

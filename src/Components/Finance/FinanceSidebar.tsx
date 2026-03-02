@@ -35,6 +35,7 @@ const FinanceSidebar: React.FC = () => {
     const quickActions = [
         { icon: GrGroup, label: "Approved Missions", path: "/approved" },
         { icon: FaFileAlt, label: "Funding assignments", path: "/funding" },
+        { icon: BiWallet, label: "Expense Approvals", path: "/finance/expenses" },
         { icon: FaChartBar, label: "Ongoing Missions", path: "/ongoing" },
         { icon: FaChartBar, label: "Reports&Trends", path: "/finance" },
     ];

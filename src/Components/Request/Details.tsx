@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Input from "../Input";
 import Stepper from "../Stepper";
 import DragDrop from "../DragDrop";
+import { useAuth } from "../../context/AuthContext";
 import {
   FaFilePdf,
   FaFileWord,
@@ -38,24 +39,83 @@ const getFileIcon = (fileName: string) => {
 };
 
 const Details: React.FC = () => {
-  // ✅ Form stat
+  const { user } = useAuth();
+  
+  // ✅ Form stat - Initialize with user data
   const [formData, setFormData] = useState({
     missionTitle: "",
-    names: "",
-    position: "",
+    names: user?.fullName || "",
+    position: user?.department || "",
     destination: "",
     startDate: "",
     endDate: "",
     description: "",
   });
 
+  // ✅ Update form when user data loads
+  useEffect(() => {
+    if (user) {
+      setFormData(prev => ({
+        ...prev,
+        names: user.fullName || "",
+        position: user.department || "",
+      }));
+    }
+  }, [user]);
+
   const [uploadedFiles, setUploadedFiles] = useState<File[]>([]);
   const [errors, setErrors] = useState<{ [key: string]: string }>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [hasOngoingMission, setHasOngoingMission] = useState(false);
+  const [ongoingMissionDetails, setOngoingMissionDetails] = useState<any>(null);
 
   const steps = ["Mission Details", "Attachments", "Submission"];
   const [currentStep, setCurrentStep] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
+
+  // ✅ Check for ongoing missions on component mount
+  useEffect(() => {
+    const checkOngoingMissions = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        
+        if (!token) return;
+
+        const response = await fetch(
+          `http://localhost:5000/api/missions/employee`,
+          {
+            headers: {
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        const data = await response.json();
+        
+        if (response.ok && data.data) {
+          const now = new Date();
+          
+          // Check for ongoing missions (not completed or rejected) AND end date hasn't passed
+          const ongoing = data.data.find((mission: any) => {
+            const endDate = new Date(mission.endDate);
+            const isNotCompleted = ["pending", "manager_approved", "financial_approved"].includes(mission.status);
+            const isStillOngoing = endDate >= now; // Mission end date hasn't passed yet
+            
+            return isNotCompleted && isStillOngoing;
+          });
+          
+          if (ongoing) {
+            setHasOngoingMission(true);
+            setOngoingMissionDetails(ongoing);
+          }
+        }
+      } catch (error) {
+        console.error("Error checking ongoing missions:", error);
+      }
+    };
+
+    checkOngoingMissions();
+  }, []);
 
   // ✅ Validation logic per step
   const validateStep = () => {
@@ -162,23 +222,68 @@ const Details: React.FC = () => {
 
   return (
     <>
-
-      <div className="min-h-[600px] w-full bg-[#E6EAF5] max-w-5xl   flex flex-col">
+      <div className="min-h-[600px] w-full bg-[#E6EAF5] max-w-5xl flex flex-col">
         <div className="flex flex-col p-4 bg-white rounded-md shadow-md">
           {/* Title */}
-          <div className="w-full py-2  bg-gradient-to-l from-accent-10 rounded-md to-primaryColor-50">
+          <div className="w-full py-2 bg-gradient-to-l from-accent-10 rounded-md to-primaryColor-50">
             <h1 className="font-bold text-2xl text-center">Request a Work Mission</h1>
           </div>
           <p className="text-gray-700 text-center mt-2">
             Provide mission details, and supporting documents for approval.
           </p>
 
+          {/* Ongoing Mission Warning */}
+          {hasOngoingMission && ongoingMissionDetails && (
+            <div className="mt-4 p-4 bg-yellow-50 border-l-4 border-yellow-400 rounded">
+              <div className="flex items-start">
+                <div className="flex-shrink-0">
+                  <svg className="h-5 w-5 text-yellow-400" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="ml-3">
+                  <h3 className="text-sm font-medium text-yellow-800">
+                    You have an ongoing mission
+                  </h3>
+                  <div className="mt-2 text-sm text-yellow-700">
+                    <p>
+                      <strong>Mission:</strong> {ongoingMissionDetails.missionTitle}
+                    </p>
+                    <p>
+                      <strong>Status:</strong> {ongoingMissionDetails.status}
+                    </p>
+                    <p>
+                      <strong>Location:</strong> {ongoingMissionDetails.location}
+                    </p>
+                    <p className="mt-2">
+                      You must complete or cancel your current mission before requesting a new one.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Stepper */}
           <Stepper steps={steps} currentStep={currentStep} />
 
           {/* Step content */}
           <div className="min-h-[450px] w-full bg-white rounded-md shadow mt-5">
-            <div className="flex flex-col p-5">
+            <div className="flex flex-col p-5 relative">
+              {/* Overlay when there's an ongoing mission */}
+              {hasOngoingMission && (
+                <div className="absolute inset-0 bg-gray-100 bg-opacity-75 z-10 flex items-center justify-center rounded-md">
+                  <div className="text-center p-6">
+                    <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                    <h3 className="mt-2 text-lg font-medium text-gray-900">Form Locked</h3>
+                    <p className="mt-1 text-sm text-gray-500">
+                      Complete your ongoing mission first
+                    </p>
+                  </div>
+                </div>
+              )}
               {/* Step 1 */}
               {currentStep === 0 && (
                 <div className="flex flex-col w-full space-y-4">
@@ -186,11 +291,11 @@ const Details: React.FC = () => {
                   {errors.missionTitle && <span className="text-red-500 text-sm">{errors.missionTitle}</span>}
                   <div className="grid grid-cols-2 gap-6">
                     <div>
-                      <Input label="Names" className="bg-gray-100" type="text" name="names" value={formData.names} onChange={handleChange} />
+                      <Input label="Names" className="bg-gray-200" type="text" name="names" value={formData.names} onChange={handleChange} readOnly />
                       {errors.names && <span className="text-red-500 text-sm">{errors.names}</span>}
                     </div>
                     <div>
-                      <Input label="Title/Position"className="bg-gray-100" type="text" name="position" value={formData.position} onChange={handleChange} />
+                      <Input label="Title/Position"className="bg-gray-200" type="text" name="position" value={formData.position} onChange={handleChange} readOnly />
                       {errors.position && <span className="text-red-500 text-sm">{errors.position}</span>}
                     </div>
                   </div>

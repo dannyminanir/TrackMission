@@ -20,11 +20,11 @@ const Footer: React.FC = () => {
         </div>
       </div>
 
-      <div className="mt-30">
+      <div className="mt-30 px-4">
         {/* Footer content */}
-        <div className="max-w-6xl mx-auto flex justify-between pb-10 mt-[50px]">
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row justify-between gap-8 pb-10 mt-[50px]">
           {/* Logo & Title */}
-          <div className="flex flex-col text-center">
+          <div className="flex flex-col text-center md:text-left">
             <div className="flex items-center gap-5">
               <img
                 src="src/assets/logo.svg"

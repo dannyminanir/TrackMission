@@ -14,11 +14,18 @@ const AdminDashboard: React.FC = () => {
     return (
         <>
             <HeaderAdmin />
-            <div className={`flex sm:gap-70 mt-20 ${twTheme("bg-[#E6EAF5]", "bg-gray-900")}`}>
+            <div
+              className={`flex mt-20 min-h-screen ${twTheme(
+                "bg-[#E6EAF5]",
+                "bg-gray-900"
+              )}`}
+            >
+              <div className="hidden md:block">
                 <AdminSidebar />
+              </div>
+              <main className="flex-1 px-4 py-4 md:ml-0">
                 <Outlet />
-
-                
+              </main>
             </div>
         </>
     );

@@ -8,7 +8,7 @@ type Mission = {
   endDate: string;
 };
 
-const MissionProgress: React.FC<{ missions?: Mission[] }> = ({ missions = [] }) => {
+const MissionProgress: React.FC<{ missions?: Mission[] }> = ({ missions }) => {
   const { theme } = useTheme();
   const [ongoingMissions, setOngoingMissions] = useState<Mission[]>([]);
 
@@ -25,6 +25,11 @@ const MissionProgress: React.FC<{ missions?: Mission[] }> = ({ missions = [] }) 
   };
 
   useEffect(() => {
+    if (!missions || missions.length === 0) {
+      setOngoingMissions([]);
+      return;
+    }
+
     const now = new Date().getTime();
     const filtered = missions.filter((m) => {
       const start = new Date(m.startDate).getTime();

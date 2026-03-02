@@ -9,7 +9,9 @@ import {
 } from "../../redux/EmployeeRedux/EmpMissions";
 import HeaderFin from "./HeaderFin";
 import FinanceSidebar from "./FinanceSidebar";
-import { FaSearch, FaEye, FaTrash } from "react-icons/fa";
+import { FaSearch, FaEye, FaTrash, FaFilePdf } from "react-icons/fa";
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 const ApprovedMission: React.FC = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -21,6 +23,8 @@ const ApprovedMission: React.FC = () => {
   const [showModal, setShowModal] = useState(false);
   const [showApproveModal, setShowApproveModal] = useState(false);
   const [showRejectConfirm, setShowRejectConfirm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
   const [financeData, setFinanceData] = useState({
     accommodationAmount: 0,
     transportAmount: 0,
@@ -74,6 +78,84 @@ const handleApproveSubmit = () => {
     });
   };
 
+  // Filter missions
+  const filteredMissions = missions.filter((m: any) => {
+    const matchesSearch = 
+      m.missionTitle?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      m.user?.fullName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      m.location?.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesStatus = statusFilter === "All" || m.status === statusFilter;
+    
+    return matchesSearch && matchesStatus;
+  });
+
+  // Check if any filter is active
+  const hasActiveFilter = searchTerm.trim() !== "" || statusFilter !== "All";
+
+  // Export to PDF - Direct Download
+  const exportToPDF = (missionsToExport: any[], filename: string) => {
+    if (missionsToExport.length === 0) {
+      alert("No missions to export!");
+      return;
+    }
+
+    const doc = new jsPDF();
+    
+    // Add title
+    doc.setFontSize(18);
+    doc.setFont("helvetica", "bold");
+    doc.text('Approved Missions Report', 14, 20);
+    
+    // Add generation date
+    doc.setFontSize(10);
+    doc.setFont("helvetica", "normal");
+    doc.text(`Generated on: ${new Date().toLocaleDateString()} ${new Date().toLocaleTimeString()}`, 14, 28);
+    
+    // Prepare table data
+    const tableData = missionsToExport.map(m => [
+      m.user?.fullName || "—",
+      m.jobPosition || "—",
+      m.missionTitle,
+      m.location,
+      m.status,
+      new Date(m.startDate).toLocaleDateString(),
+      new Date(m.endDate).toLocaleDateString(),
+      m.totalAmount ? `${m.totalAmount.toLocaleString()} RWF` : "—"
+    ]);
+    
+    // Add table using autoTable
+    autoTable(doc, {
+      head: [['Employee', 'Position', 'Mission Title', 'Location', 'Status', 'Start Date', 'End Date', 'Budget']],
+      body: tableData,
+      startY: 35,
+      styles: { 
+        fontSize: 8,
+        cellPadding: 2
+      },
+      headStyles: { 
+        fillColor: [76, 175, 80],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold'
+      },
+      alternateRowStyles: {
+        fillColor: [245, 245, 245]
+      },
+      margin: { top: 35 }
+    });
+    
+    // Download the PDF
+    doc.save(filename);
+  };
+
+  const handlePrintFiltered = () => {
+    exportToPDF(filteredMissions, 'filtered-missions-report.pdf');
+  };
+
+  const handlePrintAll = () => {
+    exportToPDF(missions, 'all-missions-report.pdf');
+  };
+
   const getStatusStyle = (status: string) => {
     switch (status?.toLowerCase()) {
       case "manager_approved":
@@ -99,14 +181,51 @@ const handleApproveSubmit = () => {
           </h1>
         </div>
 
-        <div className="px-8 mt-6 bg-white rounded-2xl p-3 lg:ml-8 mr-7 flex gap-5 justify-between items-center">
-          <div className="flex items-center border border-gray-400 bg-blue-50 rounded-xl shadow px-3 w-full sm:w-96">
-            <FaSearch className="text-gray-400" />
-            <input
-              type="text"
-              placeholder="Search"
-              className="w-full py-2 outline-none text-sm text-gray-600"
-            />
+        <div className="px-8 mt-6 bg-white rounded-2xl p-3 lg:ml-8 mr-7">
+          <div className="flex flex-wrap gap-3 items-center justify-between">
+            {/* Search */}
+            <div className="flex items-center border border-gray-400 bg-blue-50 rounded-xl shadow px-3 w-full sm:w-96">
+              <FaSearch className="text-gray-400" />
+              <input
+                type="text"
+                placeholder="Search missions..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full py-2 outline-none text-sm text-gray-600 bg-transparent"
+              />
+            </div>
+
+            {/* Status Filter */}
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="border border-gray-400 rounded-xl px-4 py-2 text-sm"
+            >
+              <option value="All">All Status</option>
+              <option value="manager_approved">Manager Approved</option>
+              <option value="financial_approved">Financial Approved</option>
+              <option value="rejected">Rejected</option>
+            </select>
+
+            {/* PDF Export Buttons */}
+            <div className="flex gap-2">
+              {hasActiveFilter && (
+                <button
+                  onClick={handlePrintFiltered}
+                  className="flex items-center gap-2 bg-blue-600 text-white px-4 py-2 rounded-xl hover:bg-blue-700 transition text-sm"
+                >
+                  <FaFilePdf />
+                  Download Filtered
+                </button>
+              )}
+              <button
+                onClick={handlePrintAll}
+                className="flex items-center gap-2 bg-green-600 text-white px-4 py-2 rounded-xl hover:bg-green-700 transition text-sm"
+              >
+                <FaFilePdf />
+                Download All
+              </button>
+            </div>
           </div>
         </div>
 
@@ -118,7 +237,7 @@ const handleApproveSubmit = () => {
           )}
           {error && <div className="text-center text-red-500 py-6">{error}</div>}
 
-          {!loading && missions && missions.length > 0 ? (
+          {!loading && filteredMissions && filteredMissions.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm text-left text-gray-600">
                 <thead className="border-b text-gray-500">
@@ -134,7 +253,7 @@ const handleApproveSubmit = () => {
                   </tr>
                 </thead>
                 <tbody>
-                  {missions.map((m: any, i: number) => (
+                  {filteredMissions.map((m: any, i: number) => (
                     <tr
                       key={i}
                       className="border-b last:border-none hover:bg-gray-50 transition"

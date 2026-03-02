@@ -48,19 +48,40 @@ const MissionExpenses: React.FC = () => {
 
   const handleAccommodationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setAccommodationFile(e.target.files[0]);
+      const file = e.target.files[0];
+      const validTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+      if (!validTypes.includes(file.type)) {
+        alert('Invalid file type. Please upload PDF, JPG, PNG, or WebP files only.');
+        e.target.value = '';
+        return;
+      }
+      setAccommodationFile(file);
     }
   };
 
   const handleMealChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setMealFile(e.target.files[0]);
+      const file = e.target.files[0];
+      const validTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+      if (!validTypes.includes(file.type)) {
+        alert('Invalid file type. Please upload PDF, JPG, PNG, or WebP files only.');
+        e.target.value = '';
+        return;
+      }
+      setMealFile(file);
     }
   };
 
   const handleTransportChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setTransportFile(e.target.files[0]);
+      const file = e.target.files[0];
+      const validTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+      if (!validTypes.includes(file.type)) {
+        alert('Invalid file type. Please upload PDF, JPG, PNG, or WebP files only.');
+        e.target.value = '';
+        return;
+      }
+      setTransportFile(file);
     }
   };
 
@@ -78,34 +99,68 @@ const MissionExpenses: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
+    
     if (!selectedMission) {
       alert("Please select a mission first.");
       setIsSubmitting(false);
       return;
     }
+    
+    const dateInput = (document.getElementById("date") as HTMLInputElement);
+    if (!dateInput.value) {
+      alert("Please select a date.");
+      setIsSubmitting(false);
+      return;
+    }
+    
     if (!accommodationFile && !mealFile && !transportFile) {
       alert("Please upload at least one receipt.");
       setIsSubmitting(false);
       return;
     }
+    
     const formData = new FormData();
-    formData.append("date", (document.getElementById("date") as HTMLInputElement).value);
+    formData.append("date", dateInput.value);
     formData.append("missionId", selectedMission?.id);
     if (accommodationFile) formData.append("accommodationFile", accommodationFile);
     if (mealFile) formData.append("mealsFile", mealFile);
     if (transportFile) formData.append("transportFile", transportFile);
-    formData.append("description", (document.getElementById("description") as HTMLTextAreaElement).value);
+    
+    const descriptionValue = (document.getElementById("description") as HTMLTextAreaElement).value;
+    if (descriptionValue) {
+      formData.append("description", descriptionValue);
+    }
+
+    // Debug logging
+    console.log("Submitting expense with:");
+    console.log("- Date:", dateInput.value);
+    console.log("- Mission ID:", selectedMission?.id);
+    console.log("- Accommodation file:", accommodationFile?.name);
+    console.log("- Meal file:", mealFile?.name);
+    console.log("- Transport file:", transportFile?.name);
+    console.log("- Description:", descriptionValue);
 
     try {
       await dispatch(uploadExpenseLog(formData)).unwrap();
       alert("Expense uploaded successfully!");
+      
+      // Clear form
+      if (dateInput) dateInput.value = "";
+      const descriptionTextarea = document.getElementById("description") as HTMLTextAreaElement;
+      if (descriptionTextarea) descriptionTextarea.value = "";
       setAccommodationFile(null);
       setMealFile(null);
       setTransportFile(null);
-      dispatch(fetchExpenseLogsByMissionId(selectedMission?.id));
-    } catch (err) {
-      console.error(err);
-      alert("Failed to upload expense");
+      
+      // Refresh expense logs
+      await dispatch(fetchExpenseLogsByMissionId(selectedMission?.id));
+      
+      // Switch to daily tab to show the new expense
+      setActiveTab("daily");
+    } catch (err: any) {
+      console.error("Upload error:", err);
+      const errorMessage = err || "Failed to upload expense. Please try again.";
+      alert(`Upload failed: ${errorMessage}`);
     }
     finally {
       setIsSubmitting(false);
@@ -131,7 +186,9 @@ const MissionExpenses: React.FC = () => {
 
 
   useEffect(() => {
-    dispatch(fetchExpenseLogsByMissionId(selectedMission?.id));
+    if (selectedMission?.id) {
+      dispatch(fetchExpenseLogsByMissionId(selectedMission.id));
+    }
   }, [dispatch, selectedMission]);
 
   useEffect(() => {
@@ -391,11 +448,12 @@ const MissionExpenses: React.FC = () => {
             <form className="space-y-4" onSubmit={handleSubmit}>
               <div>
                 <label className="block text-sm font-medium text-gray-700">
-                  Date
+                  Date <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="date"
                   id="date"
+                  required
                   className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
                 />
               </div>
@@ -405,11 +463,12 @@ const MissionExpenses: React.FC = () => {
               <div className="relative">
                 <input
                   type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp,application/pdf"
                   className="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
                   onChange={handleAccommodationChange}
                 />
                 <div className="border p-2 rounded-md">
-                  {accommodationFile ? accommodationFile.name : "Select file"}
+                  {accommodationFile ? accommodationFile.name : "Select file (PDF, JPG, PNG, WebP)"}
                 </div>
               </div>
               <label className="block text-sm font-medium text-gray-700">
@@ -418,11 +477,12 @@ const MissionExpenses: React.FC = () => {
               <div className="relative">
                 <input
                   type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp,application/pdf"
                   className="opacity-0 absolute inset-0 w-full h-full cursor-pointer"
                   onChange={handleMealChange}
                 />
                 <div className="border p-2 rounded-md">
-                  {mealFile ? mealFile.name : "Select file"}
+                  {mealFile ? mealFile.name : "Select file (PDF, JPG, PNG, WebP)"}
                 </div>
               </div>
 
@@ -432,11 +492,12 @@ const MissionExpenses: React.FC = () => {
               <div className="relative">
                 <input
                   type="file"
+                  accept=".pdf,.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp,application/pdf"
                   className="opacity-0 absolute inset-0 w-full py-3 h-full cursor-pointer"
                   onChange={handleTransportChange}
                 />
                 <div className="border p-2 rounded-md">
-                  {transportFile ? transportFile.name : "Select file"}
+                  {transportFile ? transportFile.name : "Select file (PDF, JPG, PNG, WebP)"}
                 </div>
               </div>
               <div className="">

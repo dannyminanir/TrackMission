@@ -14,7 +14,7 @@ const twTheme = (light: string, dark: string) => {
 
 const EmployeeHome: React.FC = () => {
     return (
-           <main className={`min-h-screen ${twTheme("", "bg-gray-900")}`}>
+           <main className={`min-h-screen px-4 ${twTheme("", "bg-gray-900")}`}>
             {/* Overview */}
             <div className="flex gap-10">
                 <div className="mb-5 bg-gradient-to-r from-primaryColor-10 to-accent-10 p-3 w-full justify-center items-center flex rounded-lg shadow">
@@ -26,15 +26,15 @@ const EmployeeHome: React.FC = () => {
             <div className="flex gap-10 flex-col">
                 <MissionOverview />
                 {/* Grid Sections */}
-                <div className="flex gap-10">
-                    <div>
+                <div className="flex gap-10 flex-col lg:flex-row">
+                    <div className="w-full lg:w-1/2">
                         <RecentActivities />
                     </div>
-                    <div>
+                    <div className="w-full lg:w-1/2">
                         <QuickLinks />
                     </div>
-                    <div className="grid">
-                        <div className="w-[250px]">
+                    <div className="grid grid-cols-1 gap-4 lg:w-1/3">
+                        <div className="w-full">
                             <OngoingMissions />
                         </div>
                         <div>
@@ -44,14 +44,14 @@ const EmployeeHome: React.FC = () => {
                 </div>
 
                 {/* Charts Section */}
-                <div className="flex mt-10 gap-4">
-                    <div className="w-[350px]">
+                <div className="flex flex-col md:flex-row mt-10 gap-4">
+                    <div className="w-full md:w-1/3">
                         <AnnualMissionStatuses />
                     </div>
-                    <div className="w-[350px">
+                    <div className="w-full md:w-1/3">
                         <ThisMonthChart />
                     </div>
-                    <div className="w-[350px]">
+                    <div className="w-full md:w-1/3">
                         <ExpensesChart />
                     </div>
                 </div>

@@ -14,9 +14,9 @@ const AllMission: React.FC = () => {
 
   const statusOptions = [
     "All Status",
-    "pending",
     "manager_approved",
-    "inProgress",
+    "financial_approved",
+    "completed",
     "rejected",
   ];
 
@@ -72,15 +72,18 @@ const AllMission: React.FC = () => {
       statusFilter === "All Status" ||
       m.status.toLowerCase() === statusFilter.toLowerCase();
 
-    return matchesSearch && matchesStatus;
+    // Exclude pending missions from All Mission page
+    const isNotPending = m.status.toLowerCase() !== "pending";
+
+    return matchesSearch && matchesStatus && isNotPending;
   });
 
   return (
     <>
      
 
-        <main className={`min-h-screen ${twTheme("", "bg-gray-900")}`}>
-          <div className="w-[1050px] bg-white rounded-2xl mt-2 overflow-x-auto">
+        <main className={`min-h-screen px-4 ${twTheme("", "bg-gray-900")}`}>
+          <div className="w-full max-w-5xl mx-auto bg-white rounded-2xl mt-2 overflow-x-auto">
             {/* Search + Filter */}
             <div className="flex flex-col sm:flex-row gap-2 items-center justify-center p-4">
               {/* Search Input */}

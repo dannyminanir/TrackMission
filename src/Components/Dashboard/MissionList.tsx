@@ -7,12 +7,14 @@ import { FiSearch } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
 import { fetchEmployeeMissions } from "../../redux/EmployeeRedux/EmpMissions";
+import axios from "axios";
 
 type MissionCardProps = {
   title: string;
   description: string;
   timestamp: string;
-  status: "completed" | "approved" | "pending" | "rejected"|"Financial_approved";
+  status: "completed" | "approved" | "pending" | "rejected" | "Financial_approved" | "financial_approved" | "manager_approved";
+  onStartMission?: () => void;
 };
 
 const MissionCard: React.FC<MissionCardProps> = ({
@@ -20,6 +22,7 @@ const MissionCard: React.FC<MissionCardProps> = ({
   description,
   timestamp,
   status,
+  onStartMission,
 }) => {
   const getIcon = () => {
     switch (status) {
@@ -37,7 +40,7 @@ const MissionCard: React.FC<MissionCardProps> = ({
   };
 
   return (
- <li className="rounded-lg bg-white shadow-sm mb-10 flex gap-5 p-2 items-start w-[900px] max-sm:w-11/12 mx-auto">
+ <li className="rounded-lg bg-white shadow-sm mb-10 flex gap-5 p-2 items-start w-full max-w-3xl mx-auto">
   <div className="mt-3 bg-gray-100 ">{getIcon()}</div>
   <div className="flex-1 flex justify-between items-start">
     <div>
@@ -45,7 +48,7 @@ const MissionCard: React.FC<MissionCardProps> = ({
       <p className="text-md text-start text-gray-800">{description}</p>
       <p className="text-sm text-gray-500">{timestamp}</p>
     </div>
-    <div className="flex items-start">
+    <div className="flex flex-col items-end gap-2">
       <p
         className={`text-xs font-semibold ${
           status === "completed"
@@ -57,6 +60,19 @@ const MissionCard: React.FC<MissionCardProps> = ({
       >
         {status.charAt(0).toUpperCase() + status.slice(1)}
       </p>
+      {(status === "approved" ||
+        status === "Financial_approved" ||
+        status === "financial_approved" ||
+        status === "manager_approved") &&
+        onStartMission && (
+          <button
+            type="button"
+            onClick={onStartMission}
+            className="px-3 py-1 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm"
+          >
+            Start Mission
+          </button>
+        )}
     </div>
   </div>
 </li>
@@ -91,6 +107,63 @@ const MissionList: React.FC = () => {
     mission.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
+  const handleStartMission = (missionId: string) => {
+    if (!("geolocation" in navigator)) {
+      alert("Geolocation is not supported by this browser.");
+      return;
+    }
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+      alert("You must be logged in to start a mission.");
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        try {
+          await axios.post(
+            "http://localhost:5000/api/location",
+            {
+              latitude,
+              longitude,
+              missionId,
+            },
+            {
+              headers: {
+                Authorization: `Bearer ${token}`,
+                "Content-Type": "application/json",
+              },
+            }
+          );
+          alert("Mission location recorded successfully.");
+        } catch (error: any) {
+          console.error("Error sending location:", error);
+          const message =
+            error?.response?.data?.message || "Failed to send location. Please try again.";
+          alert(message);
+        }
+      },
+      (error) => {
+        if (error.code === error.PERMISSION_DENIED) {
+          alert("Location permission denied. Please enable location access to start a mission.");
+        } else if (error.code === error.POSITION_UNAVAILABLE) {
+          alert("Location information is unavailable.");
+        } else if (error.code === error.TIMEOUT) {
+          alert("Timed out while getting location. Please try again.");
+        } else {
+          alert("An unknown error occurred while getting location.");
+        }
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
+      }
+    );
+  };
+
   return (
     <div className="flex flex-col bg-white rounded-lg p-2 shadow-md w-full">
       <div className="py-2 bg-gradient-to-l from-accent-10 rounded-md to-primaryColor-50">
@@ -123,7 +196,11 @@ const MissionList: React.FC = () => {
         {error && <p className="text-center text-red-500">{error}</p>}
         {filteredMissions.length > 0 ? (
           filteredMissions.map((mission, index) => (
-            <MissionCard key={index} {...mission} />
+            <MissionCard
+              key={index}
+              {...mission}
+              onStartMission={() => handleStartMission(missionArray[index]?.id)}
+            />
           ))
         ) : (
           !loading && <p className="text-center text-gray-500">No missions found.</p>
