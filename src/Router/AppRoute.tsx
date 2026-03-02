@@ -36,6 +36,7 @@ import ApprovedMission from "../Components/Finance/ApprovedMission";
 import FundingAssignment from "../Components/Finance/FundingAssignment";
 import OngoingMissions from "../Components/Finance/OngoingMissions";
 import ProfileF from "../Components/Finance/ProfileF";
+import ExpenseApprovals from "../Components/Finance/ExpenseApprovals";
 const AppRoute = () => {
   // const location = useLocation();
 
@@ -111,6 +112,7 @@ const AppRoute = () => {
         <Route path="/subscriptions" element={<Subscriptions />} />
         <Route path="/all" element={<AllMission />} />
         <Route path="/finance" element={<FinanceDashboard />} />
+        <Route path="/finance/expenses" element={<ExpenseApprovals />} />
         <Route path="/approved" element={<ApprovedMission />} />
         <Route path="/funding" element={<FundingAssignment />} />
         <Route path="/ongoing" element={<OngoingMissions />} />

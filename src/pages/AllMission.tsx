@@ -14,9 +14,9 @@ const AllMission: React.FC = () => {
 
   const statusOptions = [
     "All Status",
-    "pending",
     "manager_approved",
-    "inProgress",
+    "financial_approved",
+    "completed",
     "rejected",
   ];
 
@@ -72,7 +72,10 @@ const AllMission: React.FC = () => {
       statusFilter === "All Status" ||
       m.status.toLowerCase() === statusFilter.toLowerCase();
 
-    return matchesSearch && matchesStatus;
+    // Exclude pending missions from All Mission page
+    const isNotPending = m.status.toLowerCase() !== "pending";
+
+    return matchesSearch && matchesStatus && isNotPending;
   });
 
   return (
