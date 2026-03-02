@@ -8,7 +8,6 @@ interface AddEmployeeModalProps {
   onClose: () => void;
   onEmployeeAdded: (employee: any) => void; // 👈 callback to parent
 }
-
 const AddEmployeeModal: React.FC<AddEmployeeModalProps> = ({ onClose, onEmployeeAdded }) => {
   const { user } = useAuth(); // 👈 get logged-in admin
   const [formData, setFormData] = useState({
@@ -148,6 +147,7 @@ const handleSubmit = async (e: React.FormEvent) => {
           </form>
         )}
       </div>
+   
     </div>
   );
 };
