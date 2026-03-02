@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import { FiSearch } from "react-icons/fi";
 import axios from "axios";
 import MissionTable from "../manager/ManagerTable";
+import LiveMap from "../Components/LocationTracker/LiveMap";
 
 const twTheme = (light: string, dark: string) => `${light} dark:${dark}`;
 
@@ -11,6 +12,7 @@ const AllMission: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Status");
   const [loading, setLoading] = useState(true);
+  const [trackingMission, setTrackingMission] = useState<any>(null);
 
   const statusOptions = [
     "All Status",

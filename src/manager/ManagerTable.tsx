@@ -1,6 +1,7 @@
 // components/MissionTable.tsx
 import React, { useEffect, useState } from "react";
 import axios from "axios";
+import LiveMap from "../Components/LocationTracker/LiveMap";
 
 const Badge = ({ text }: { text: string }) => {
   const getColorClasses = (status: string) => {
@@ -50,6 +51,7 @@ const MissionTable: React.FC<MissionTableProps> = ({ data }) => {
   const [selectedMission, setSelectedMission] = useState<Mission | null>(null);
   const [showCommentModal, setShowCommentModal] = useState(false);
   const [commentText, setCommentText] = useState("");
+  const [trackingMission, setTrackingMission] = useState<Mission | null>(null);
 
   useEffect(() => {
     setMissions(data);
@@ -123,20 +125,21 @@ const MissionTable: React.FC<MissionTableProps> = ({ data }) => {
 
   return (
     <div className="bg-white rounded-xl shadow-lg overflow-hidden w-full">
-      <div className="grid grid-cols-7 gap-4 text-sm font-semibold text-gray-600 bg-gray-50 p-4">
+      <div className="grid grid-cols-8 gap-4 text-sm font-semibold text-gray-600 bg-gray-50 p-4">
         <div>Mission Title</div>
         <div>Status</div>
         <div>Job Position</div>
         <div>Manager</div>
         <div>Last Activity</div>
         <div>Actions</div>
+        <div>Track</div>
       </div>
 
       {missions.length > 0 ? (
         missions.map((m) => (
           <div
             key={m.id}
-            className="grid grid-cols-7 gap-4 items-center text-sm border-b border-gray-200 p-4 last:border-b-0"
+            className="grid grid-cols-8 gap-4 items-center text-sm border-b border-gray-200 p-4 last:border-b-0"
           >
             <div className="font-semibold text-gray-800">{m.missionName}</div>
             <div>
@@ -145,7 +148,7 @@ const MissionTable: React.FC<MissionTableProps> = ({ data }) => {
             <div className="text-gray-700">{m.plan}</div>
             <div className="text-gray-700">{m.manager}</div>
             <div className="text-gray-700">{m.lastActivity}</div>
-            <div className="flex gap-10 justify-center">
+            <div className="flex gap-2 justify-center">
               <button
                 onClick={() => setSelectedMission(m)}
                 className="px-2 py-1 bg-blue-500 text-white rounded hover:bg-blue-600 text-xs"
@@ -154,9 +157,17 @@ const MissionTable: React.FC<MissionTableProps> = ({ data }) => {
               </button>
               <button
                 onClick={() => handleDelete(m.id)}
-                className="px-3 py-1 bg-red-500 text-white rounded-md hover:bg-red-600 text-xs transition"
+                className="px-2 py-1 bg-red-500 text-white rounded hover:bg-red-600 text-xs"
               >
                 Delete
+              </button>
+            </div>
+            <div className="flex justify-center">
+              <button
+                onClick={() => setTrackingMission(m)}
+                className="px-2 py-1 bg-green-500 text-white rounded hover:bg-green-600 text-xs flex items-center gap-1"
+              >
+                📍 Track
               </button>
             </div>
           </div>
@@ -274,6 +285,15 @@ const MissionTable: React.FC<MissionTableProps> = ({ data }) => {
             </div>
           </div>
         </div>
+      )}
+
+      {/* Live Location Tracking */}
+      {trackingMission && (
+        <LiveMap
+          workerId={trackingMission.id}
+          workerName={trackingMission.manager}
+          onClose={() => setTrackingMission(null)}
+        />
       )}
 
       {/* Rejection Comment Modal */}
