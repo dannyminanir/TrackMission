@@ -199,9 +199,9 @@ const ApplicationForm: React.FC = () => {
 
   // ------------------- Render -------------------
   return (
-    <div className="min-h-screen bg-gradient-to-r from-primaryColor-10 via-primaryColor-10 to-accent-10 flex justify-center gap-20 w-full">
+    <div className="min-h-screen bg-gradient-to-r from-primaryColor-10 via-primaryColor-10 to-accent-10 flex flex-col lg:flex-row items-center justify-center gap-10 w-full px-4 py-8">
       {/* Left Side */}
-      <div className="flex flex-col justify-center items-center px-10 mb-50">
+      <div className="flex flex-col justify-center items-center px-4 sm:px-8 lg:px-10 mb-8 lg:mb-0 text-center lg:text-left max-w-md">
         {/* Logo */}
         <div className="flex items-center gap-2  ">
           <img src="logo.svg" alt="logo" className="h-12 w-12" />
@@ -216,13 +216,13 @@ const ApplicationForm: React.FC = () => {
         <img
           src="bro.png"
           alt="illustration"
-          className="w-60 sm:w-80 md:w-96 mt-10"
+          className="w-48 sm:w-72 md:w-80 lg:w-96 mt-6 sm:mt-10 max-w-full h-auto"
         />
       </div>
 
       {/* Right Side */}
-      <div className="flex flex-col items-center justify-start pt-5">
-        <div className="bg-white shadow-2xl rounded-2xl p-10 w-[600px] min-h-screen flex flex-col">
+      <div className="flex flex-col items-center justify-start pt-5 w-full max-w-xl lg:max-w-2xl">
+        <div className="bg-white shadow-2xl rounded-2xl p-6 sm:p-8 md:p-10 w-full min-h-0 lg:min-h-screen flex flex-col">
           {/* Success / Error */}
           {success && (
             <div className="bg-green-100 text-green-800 p-4 rounded mb-4 text-center">

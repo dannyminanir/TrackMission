@@ -97,23 +97,27 @@ const LoginForm: React.FC = () => {
 
 
   return (
-    <div className="min-h-screen bg-gradient-to-r from-primaryColor-10 via-primaryColor-10 to-primaryColor-50  flex justify-center gap-40  ">
+    <div className="min-h-screen bg-gradient-to-r from-primaryColor-10 via-primaryColor-10 to-primaryColor-50 flex flex-col lg:flex-row items-center justify-center gap-10 px-4 py-8">
       {/* Left Side */}
-      <div className="  flex flex-col justify-center  items-center">
-        <h2 className="text-primaryColor-800 font-bold text-2xl mr-6 ">
+      <div className="flex flex-col justify-center items-center text-center lg:text-left max-w-md">
+        <h2 className="text-primaryColor-800 font-bold text-2xl sm:text-3xl lg:text-4xl">
           Stay Organized, Stay Ahead
         </h2>
-        <p className="text-accent-800 mb-10 ">
-          Sign in to submit new requests or follow up on <br/> approvals all in one
+        <p className="text-accent-800 mt-4 mb-8 text-sm sm:text-base">
+          Sign in to submit new requests or follow up on approvals all in one
           place.
         </p>
-        <div className="mt-10">
-          <img src="pana.png" alt="illustration" className="w-96" />
+        <div className="mt-4 sm:mt-8">
+          <img
+            src="pana.png"
+            alt="illustration"
+            className="w-56 sm:w-72 md:w-80 lg:w-96 max-w-full h-auto"
+          />
         </div>
       </div>
 
       {/* Right Side */}
-      <div className="flex flex-col items-center justify-center pr-20 ">
+      <div className="flex flex-col items-center justify-center w-full max-w-md lg:max-w-lg mt-8 lg:mt-0">
         {/* Logo */}
         <div className="flex items-center gap-2 my-[-5px] ">
           <img src="logo.svg" alt="logo" className="h-10 w-10" />
@@ -124,7 +128,7 @@ const LoginForm: React.FC = () => {
         </div>
 
         {/* Login Card */}
-        <div className="bg-white shadow-2xl rounded-2xl mt-3 px-10 w-full max-w-md">
+        <div className="bg-white shadow-2xl rounded-2xl mt-3 px-6 sm:px-10 w-full">
           <h2 className="text-2xl font-bold text-accent-700 text-center mb-4 mt-7">
             Welcome
           </h2>
