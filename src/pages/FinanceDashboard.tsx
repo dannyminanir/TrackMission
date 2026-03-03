@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 
 import FinanceSidebar from "../Components/Finance/FinanceSidebar";
 import Budget from "../Components/Finance/Budget";
@@ -15,25 +16,96 @@ import ExpenseComparison from "../Components/Finance/ExpenseComparison";
 const twTheme = (light: string, dark: string) => `${light} dark:${dark}`;
 
 const FinanceDashboard: React.FC = () => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
 
+  return (
+    <>
+      <HeaderFin onMenuClick={() => setMenuOpen(true)} />
 
-    return (
-        <>
-            <HeaderFin />
-            <div
-              className={`flex mt-20 min-h-screen ${twTheme(
-                "bg-[#E6EAF5]",
-                "bg-gray-900"
-              )}`}
-            >
-              <FinanceSidebar />
-
-              <main
-                className={`flex-1 px-4 py-4 ${twTheme(
-                  "",
-                  "bg-gray-900"
-                )}`}
+      {/* Mobile menu overlay */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-40 bg-black/50 md:hidden"
+          onClick={() => setMenuOpen(false)}
+        >
+          <div
+            className={`absolute top-20 left-0 bottom-0 w-64 shadow-xl p-4 ${twTheme(
+              "bg-white",
+              "bg-gray-900 text-white"
+            )}`}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <nav className="space-y-2">
+              <Link
+                to="/finance"
+                className="block px-3 py-2 rounded-md text-sm font-semibold hover:bg-gray-100 dark:hover:bg-gray-700"
+                onClick={() => setMenuOpen(false)}
               >
+                Dashboard
+              </Link>
+              <Link
+                to="/profileFina"
+                className="block px-3 py-2 rounded-md text-sm font-semibold hover:bg-gray-100 dark:hover:bg-gray-700"
+                onClick={() => setMenuOpen(false)}
+              >
+                Profile
+              </Link>
+            </nav>
+
+            <div className="mt-6">
+              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">
+                Quick actions
+              </p>
+              <div className="space-y-2">
+                <Link
+                  to="/approved"
+                  className="block px-3 py-2 rounded-md text-sm hover:bg-gray-100 dark:hover:bg-gray-700"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Approved Missions
+                </Link>
+                <Link
+                  to="/funding"
+                  className="block px-3 py-2 rounded-md text-sm hover:bg-gray-100 dark:hover:bg-gray-700"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Funding Assignments
+                </Link>
+                <Link
+                  to="/finance/expenses"
+                  className="block px-3 py-2 rounded-md text-sm hover:bg-gray-100 dark:hover:bg-gray-700"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Expense Approvals
+                </Link>
+                <Link
+                  to="/ongoing"
+                  className="block px-3 py-2 rounded-md text-sm hover:bg-gray-100 dark:hover:bg-gray-700"
+                  onClick={() => setMenuOpen(false)}
+                >
+                  Ongoing Missions
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div
+        className={`flex mt-20 min-h-screen ${twTheme(
+          "bg-[#E6EAF5]",
+          "bg-gray-900"
+        )}`}
+      >
+        {/* Desktop sidebar */}
+        <div className="hidden md:block">
+          <FinanceSidebar />
+        </div>
+
+        <main
+          className={`flex-1 px-4 py-4 ${twTheme("", "bg-gray-900")}`}
+        >
                 <div className="max-w-7xl mx-auto space-y-6">
                   <Budget />
 

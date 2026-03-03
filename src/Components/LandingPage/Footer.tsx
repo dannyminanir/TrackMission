@@ -53,9 +53,9 @@ const Footer: React.FC = () => {
               <a href="#" className="hover:text-primaryColor-700 transition">
                 Features
               </a>
-              <a href="#" className="hover:text-primaryColor-700 transition">
+              {/* <a href="#" className="hover:text-primaryColor-700 transition">
                 Pricing
-              </a>
+              </a> */}
             </div>
           </div>
 

@@ -3,9 +3,9 @@ import HeadLanding from "../Components/LandingPage/HeadLanding";
 import Hero from "../Components/LandingPage/Hero";
 import Features from "../Components/LandingPage/Features";
 import Working from "../Components/LandingPage/Working";
-import Feedback from "../Components/LandingPage/Feedback";
+// import Feedback from "../Components/LandingPage/Feedback";
 import Footer from "../Components/LandingPage/Footer";
-import Pricing from "../Components/LandingPage/Pricing";
+// import Pricing from "../Components/LandingPage/Pricing";
 
 
 
@@ -22,12 +22,12 @@ const LandingPage: React.FC = () => {
       <div id="working">
         <Working />
       </div>
-      <div id="pricing">
+      {/* <div id="pricing">
         <Pricing />
-      </div>
-      <div id="feedback">
+      </div> */}
+      {/* <div id="feedback">
         <Feedback />
-      </div>
+      </div> */}
       <Footer />
     </div>
 

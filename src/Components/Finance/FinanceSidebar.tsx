@@ -27,17 +27,17 @@ const FinanceSidebar: React.FC = () => {
 
     // Sidebar navigation
     const navItems = [
-        { icon: VscHome, label: "Dashboard", path: "/finance" },
+        // { icon: VscHome, label: "Dashboard", path: "/finance" },
         { icon: FiUser, label: "Profile", path: "/profileFina" },
     ];
 
     // Quick actions (fixed icons)
     const quickActions = [
         { icon: GrGroup, label: "Approved Missions", path: "/approved" },
-        { icon: FaFileAlt, label: "Funding assignments", path: "/funding" },
+        // { icon: FaFileAlt, label: "Funding assignments", path: "/funding" },
         { icon: BiWallet, label: "Expense Approvals", path: "/finance/expenses" },
         { icon: FaChartBar, label: "Ongoing Missions", path: "/ongoing" },
-        { icon: FaChartBar, label: "Reports&Trends", path: "/finance" },
+        // { icon: FaChartBar, label: "Reports&Trends", path: "/finance" },
     ];
 
     return (

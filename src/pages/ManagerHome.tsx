@@ -1,13 +1,13 @@
 import React from "react";
 import PendingRequests from "../manager/PendingRequests";
 import ApprovedMissions from "../manager/ApprovedMissions";
-import TotalSpend from "../manager/TotalSpend";
+// import TotalSpend from "../manager/TotalSpend";
 import MissionsInProgress from "../manager/MissionsInProgress";
-import MissionPurpose from "../manager/chart/MissionPurpose";
-import MissionsPerEmployee from "../manager/chart/MissionsPerEmployee";
-import QuickLinks from "../manager/QuickLinks";
-import RecentActivities from "../manager/RecentActivities";
-import TeamMembers from "../manager/TeamMembers";
+// import MissionPurpose from "../manager/chart/MissionPurpose";
+// import MissionsPerEmployee from "../manager/chart/MissionsPerEmployee";
+// import QuickLinks from "../manager/QuickLinks";
+// import RecentActivities from "../manager/RecentActivities";
+// import TeamMembers from "../manager/TeamMembers";
 
 const ManagerHome: React.FC = () => {
   return (
@@ -23,27 +23,27 @@ const ManagerHome: React.FC = () => {
       {/* Main Dashboard */}
       <main className=" mx-auto py-6 px-4">
         {/* Top Summary Cards */}
-        <div className="grid grid-cols-1 mr-3 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 mr-3 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           <PendingRequests />
           <ApprovedMissions />
           <MissionsInProgress />
-          <TotalSpend />
+          {/* <TotalSpend /> */}
         </div>
 
         {/* Charts + Team Section */}
         <div className="flex gap-6 max-sm:flex-col mt-8">
           {/* Left: Charts & Quick Links */}
-          <div className="lg:col-span-2 grid grid-cols-1 sm:w-[700px] lg:w-[750px] md:grid-cols-2 gap-6">
+          {/* <div className="lg:col-span-2 grid grid-cols-1 sm:w-[700px] lg:w-[750px] md:grid-cols-2 gap-6">
             <MissionPurpose />
             <MissionsPerEmployee />
             <QuickLinks />
             <RecentActivities />
-          </div>
+          </div> */}
 
           {/* Right: Team Members */}
-          <div className=" ">
+          {/* <div className=" ">
             <TeamMembers />
-          </div>
+          </div> */}
         </div>
       </main>
       </div>

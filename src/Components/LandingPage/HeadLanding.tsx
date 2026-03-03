@@ -31,8 +31,8 @@ const HeadLanding: React.FC = () => {
           <a href="#hero" className="hover:text-primaryColor-600">Home</a>
           <a href="#features" className="hover:text-primaryColor-600">Features</a>
           <a href="#working" className="hover:text-primaryColor-600">How It Works</a>
-          <a href="#pricing" className="hover:text-primaryColor-600">Pricing</a>
-          <a href="#feedback" className="hover:text-primaryColor-600">Feedback</a>
+          {/* <a href="#pricing" className="hover:text-primaryColor-600">Pricing</a> */}
+          {/* <a href="#feedback" className="hover:text-primaryColor-600">Feedback</a> */}
         </nav>
 
         {/* Log In Button */}

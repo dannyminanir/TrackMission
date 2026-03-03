@@ -5,10 +5,10 @@ const Hero: React.FC = () => {
   return (
     <section className="relative w-full font-bold overflow-hidden pt-28 pb-16 sm:pb-24">
       {/* Background image */}
-      <div
+      {/* <div
         className="absolute inset-0 w-full h-full bg-cover bg-center"
         style={{ backgroundImage: "url('/Rectangle51.jpg')" }}
-      ></div>
+      ></div> */}
 
       {/* Gradient overlay */}
       <div className="absolute inset-0 bg-D9D9D9"></div>

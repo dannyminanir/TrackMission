@@ -1,10 +1,14 @@
 import React from "react";
-import { FiBell, FiUser } from "react-icons/fi";
+import { FiBell, FiMenu } from "react-icons/fi";
 import { useTheme } from "../../hook/useTheme";
 import { useAuth } from "../../context/AuthContext";
 import { Link } from "react-router-dom";
 
-const HeaderFin: React.FC = () => {
+interface HeaderFinProps {
+  onMenuClick?: () => void;
+}
+
+const HeaderFin: React.FC<HeaderFinProps> = ({ onMenuClick }) => {
   const { theme, toggleTheme } = useTheme();
   const { user } = useAuth();
 
@@ -19,8 +23,16 @@ const HeaderFin: React.FC = () => {
       )}`}
     >
 
-      {/* Logo + Title */}
+      {/* Logo + Title + Mobile Menu Button */}
       <div className="flex items-center gap-2">
+        {onMenuClick && (
+          <button
+            className="md:hidden p-2 text-gray-700 dark:text-gray-200"
+            onClick={onMenuClick}
+          >
+            <FiMenu size={24} />
+          </button>
+        )}
         <img src="/logo.svg" alt="logo" className="h-8" />
         <h1 className="font-bold text-xl text-primaryColor-700">
           Mission<span className="text-accent-700">Track</span>

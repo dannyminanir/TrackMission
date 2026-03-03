@@ -111,7 +111,8 @@ const AppRoute = () => {
         <Route path="/companies" element={<AllCompanies />} />
         <Route path="/subscriptions" element={<Subscriptions />} />
         <Route path="/all" element={<AllMission />} />
-        <Route path="/finance" element={<FinanceDashboard />} />
+        {/* <Route path="/finance" element={<FinanceDashboard />} /> */}
+        <Route path="/finance" element={<ProfileF />} />
         <Route path="/finance/expenses" element={<ExpenseApprovals />} />
         <Route path="/approved" element={<ApprovedMission />} />
         <Route path="/funding" element={<FundingAssignment />} />
