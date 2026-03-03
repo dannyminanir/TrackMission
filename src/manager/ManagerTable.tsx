@@ -173,7 +173,7 @@ const MissionTable: React.FC<MissionTableProps> = ({ data }) => {
               </button>
             </div>
             <div className="flex justify-center">
-              <LocationStatus workerId={m.id} />
+              <LocationStatus workerId={m.id} missionId={m.id} />
             </div>
           </div>
         ))

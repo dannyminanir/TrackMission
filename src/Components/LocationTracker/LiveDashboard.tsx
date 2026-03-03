@@ -27,6 +27,7 @@ type LiveDashboardProps = {
 };
 
 interface Mission {
+  id: string;
   userId: string;
   fullName: string;
 }
@@ -49,14 +50,20 @@ const LiveDashboard: React.FC<LiveDashboardProps> = ({ onClose }) => {
         const locationPromises = missions.map(async (mission: Mission) => {
           try {
             const locationRes = await axios.get(
-              `http://localhost:5000/api/location/${mission.userId}`,
+              `http://localhost:5000/api/location/mission/${mission.id}`,
               { headers: { Authorization: `Bearer ${token}` } },
             );
-            return {
-              workerId: mission.userId,
-              workerName: mission.fullName,
-              ...locationRes.data,
-            };
+            if (locationRes.data && locationRes.data.success && locationRes.data.data) {
+              return {
+                workerId: mission.userId,
+                workerName: mission.fullName,
+                lat: locationRes.data.data.lat,
+                lng: locationRes.data.data.lng,
+                timestamp: locationRes.data.data.timestamp,
+                accuracy: locationRes.data.data.accuracy,
+              };
+            }
+            return null;
           } catch {
             return null;
           }

@@ -3,9 +3,10 @@ import axios from "axios";
 
 type LocationStatusProps = {
   workerId: string;
+  missionId: string;
 };
 
-const LocationStatus: React.FC<LocationStatusProps> = ({ workerId }) => {
+const LocationStatus: React.FC<LocationStatusProps> = ({ missionId }) => {
   const [isOnline, setIsOnline] = useState(false);
   const [lastSeen, setLastSeen] = useState<Date | null>(null);
 
@@ -14,16 +15,21 @@ const LocationStatus: React.FC<LocationStatusProps> = ({ workerId }) => {
       try {
         const token = localStorage.getItem("token");
         const res = await axios.get(
-          `http://localhost:5000/api/location/${workerId}`,
+          `http://localhost:5000/api/location/mission/${missionId}`,
           { headers: { Authorization: `Bearer ${token}` } }
         );
         
-        const locationTime = new Date(res.data.timestamp);
-        const now = new Date();
-        const diffMinutes = (now.getTime() - locationTime.getTime()) / (1000 * 60);
-        
-        setIsOnline(diffMinutes < 2); // Online if location updated within 2 minutes
-        setLastSeen(locationTime);
+        if (res.data && res.data.success && res.data.data) {
+          const locationTime = new Date(res.data.data.timestamp);
+          const now = new Date();
+          const diffMinutes = (now.getTime() - locationTime.getTime()) / (1000 * 60);
+          
+          setIsOnline(diffMinutes < 2); // Online if location updated within 2 minutes
+          setLastSeen(locationTime);
+        } else {
+          setIsOnline(false);
+          setLastSeen(null);
+        }
       } catch {
         setIsOnline(false);
         setLastSeen(null);
@@ -33,7 +39,7 @@ const LocationStatus: React.FC<LocationStatusProps> = ({ workerId }) => {
     checkStatus();
     const interval = setInterval(checkStatus, 30000); // Check every 30 seconds
     return () => clearInterval(interval);
-  }, [workerId]);
+  }, [missionId]);
 
   if (!lastSeen) {
     return (
@@ -48,7 +54,7 @@ const LocationStatus: React.FC<LocationStatusProps> = ({ workerId }) => {
     <div className="flex items-center gap-1">
       <div className={`w-2 h-2 rounded-full ${isOnline ? "bg-green-500 animate-pulse" : "bg-red-500"}`}></div>
       <span className="text-xs text-gray-600">
-        {isOnline ? "Live" : `${Math.floor((new Date().getTime() - lastSeen.getTime()) / (1000 * 60))}m ago`}
+        {isOnline ? "Live" : lastSeen ? `${Math.floor((new Date().getTime() - lastSeen.getTime()) / (1000 * 60))}m ago` : "No data"}
       </span>
     </div>
   );

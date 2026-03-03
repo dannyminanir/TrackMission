@@ -21,7 +21,7 @@ type LocationData = {
 };
 
 type LiveMapProps = {
-  workerId: string;
+  workerId: string; // This is now missionId
   workerName: string;
   onClose: () => void;
 };
@@ -44,14 +44,24 @@ const LiveMap: React.FC<LiveMapProps> = ({ workerId, workerName, onClose }) => {
       try {
         const token = localStorage.getItem("token");
         const res = await axios.get(
-          `http://localhost:5000/api/location/${workerId}`,
+          `http://localhost:5000/api/location/mission/${workerId}`,
           { headers: { Authorization: `Bearer ${token}` } },
         );
-        setLocation(res.data);
-        setIsTracking(true);
+        if (res.data && res.data.success && res.data.data) {
+          setLocation({
+            lat: res.data.data.lat,
+            lng: res.data.data.lng,
+            timestamp: res.data.data.timestamp,
+            accuracy: res.data.data.accuracy,
+          });
+          setIsTracking(true);
+          setError("");
+        } else {
+          setError("No location data available for this mission");
+        }
       } catch (err) {
         console.log("Received fetch location:--", err);
-        setError("Failed to fetch location");
+        setError("No location sharing active for this mission");
       }
     };
 

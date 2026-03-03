@@ -5,15 +5,26 @@ type LocationSharingProps = {
   missionId: string;
   missionTitle: string;
   onClose: () => void;
+  onSharingChange: (isSharing: boolean) => void;
 };
 
 const LocationSharing: React.FC<LocationSharingProps> = ({
+  missionId,
   missionTitle,
   onClose,
+  onSharingChange,
 }) => {
   const [isSharing, setIsSharing] = useState(false);
   const [error, setError] = useState("");
   const [watchId, setWatchId] = useState<number | null>(null);
+
+  // Check if already sharing on component mount
+  useEffect(() => {
+    const savedSharingState = localStorage.getItem(`sharing_${missionId}`);
+    if (savedSharingState === 'true') {
+      startSharing();
+    }
+  }, [missionId]);
 
   const startSharing = () => {
     if (!navigator.geolocation) {
@@ -31,11 +42,14 @@ const LocationSharing: React.FC<LocationSharingProps> = ({
               lat: position.coords.latitude,
               lng: position.coords.longitude,
               accuracy: position.coords.accuracy,
+              missionId,
             },
             { headers: { Authorization: `Bearer ${token}` } },
           );
           setIsSharing(true);
           setError("");
+          onSharingChange(true);
+          localStorage.setItem(`sharing_${missionId}`, 'true');
         } catch {
           setError("Failed to update location");
         }
@@ -51,6 +65,8 @@ const LocationSharing: React.FC<LocationSharingProps> = ({
       navigator.geolocation.clearWatch(watchId);
       setWatchId(null);
       setIsSharing(false);
+      onSharingChange(false);
+      localStorage.removeItem(`sharing_${missionId}`);
     }
   };
 

@@ -21,6 +21,7 @@ type MissionCardProps = {
     | "rejected"
     | "Financial_approved";
   onShareLocation: (id: string, title: string) => void;
+  activeSharingMissions: Set<string>;
 };
 
 const MissionCard: React.FC<MissionCardProps> = ({
@@ -30,6 +31,7 @@ const MissionCard: React.FC<MissionCardProps> = ({
   timestamp,
   status,
   onShareLocation,
+  activeSharingMissions,
 }) => {
   const getIcon = () => {
     switch (status) {
@@ -69,9 +71,13 @@ const MissionCard: React.FC<MissionCardProps> = ({
           </p>
           <button
             onClick={() => onShareLocation(id, title)}
-            className="px-3 py-1 bg-blue-500 text-white rounded-lg hover:bg-blue-600 text-xs flex items-center gap-1"
+            className={`px-3 py-1 rounded-lg text-xs flex items-center gap-1 ${
+              activeSharingMissions.has(id)
+                ? "bg-red-500 hover:bg-red-600 text-white"
+                : "bg-blue-500 hover:bg-blue-600 text-white"
+            }`}
           >
-            📍 Share Location
+            {activeSharingMissions.has(id) ? "🔴 Sharing" : "📍 Share Location"}
           </button>
         </div>
       </div>
@@ -94,7 +100,20 @@ const MissionList: React.FC = () => {
     id: string;
     title: string;
   } | null>(null);
+  const [activeSharingMissions, setActiveSharingMissions] = useState<Set<string>>(new Set());
   const dispatch = useDispatch<AppDispatch>();
+
+  // Load persistent sharing state on component mount
+  useEffect(() => {
+    const savedSharing = new Set<string>();
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith('sharing_') && localStorage.getItem(key) === 'true') {
+        savedSharing.add(key.replace('sharing_', ''));
+      }
+    }
+    setActiveSharingMissions(savedSharing);
+  }, []);
   const { missions, loading, error } = useSelector(
     (state: RootState) =>
       state.EmployeeMissions as {
@@ -121,6 +140,7 @@ const MissionList: React.FC = () => {
       status: (m.status?.toLowerCase() || "pending") as MissionCardProps["status"],
       onShareLocation: (id: string, title: string) =>
         setSharingMission({ id, title }),
+      activeSharingMissions,
     }),
   );
   const filteredMissions = mappedMissions.filter((mission) =>
@@ -172,6 +192,17 @@ const MissionList: React.FC = () => {
           missionId={sharingMission.id}
           missionTitle={sharingMission.title}
           onClose={() => setSharingMission(null)}
+          onSharingChange={(isSharing) => {
+            setActiveSharingMissions(prev => {
+              const newSet = new Set(prev);
+              if (isSharing) {
+                newSet.add(sharingMission.id);
+              } else {
+                newSet.delete(sharingMission.id);
+              }
+              return newSet;
+            });
+          }}
         />
       )}
     </div>
