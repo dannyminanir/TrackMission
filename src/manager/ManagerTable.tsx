@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import axios from "axios";
 import LiveMap from "../Components/LocationTracker/LiveMap";
+import LocationStatus from "../Components/LocationTracker/LocationStatus";
 
 const Badge = ({ text }: { text: string }) => {
   const getColorClasses = (status: string) => {
@@ -125,7 +126,7 @@ const MissionTable: React.FC<MissionTableProps> = ({ data }) => {
 
   return (
     <div className="bg-white rounded-xl shadow-lg overflow-hidden w-full">
-      <div className="grid grid-cols-8 gap-4 text-sm font-semibold text-gray-600 bg-gray-50 p-4">
+      <div className="grid grid-cols-9 gap-4 text-sm font-semibold text-gray-600 bg-gray-50 p-4">
         <div>Mission Title</div>
         <div>Status</div>
         <div>Job Position</div>
@@ -133,13 +134,14 @@ const MissionTable: React.FC<MissionTableProps> = ({ data }) => {
         <div>Last Activity</div>
         <div>Actions</div>
         <div>Track</div>
+        <div>Location Status</div>
       </div>
 
       {missions.length > 0 ? (
         missions.map((m) => (
           <div
             key={m.id}
-            className="grid grid-cols-8 gap-4 items-center text-sm border-b border-gray-200 p-4 last:border-b-0"
+            className="grid grid-cols-9 gap-4 items-center text-sm border-b border-gray-200 p-4 last:border-b-0"
           >
             <div className="font-semibold text-gray-800">{m.missionName}</div>
             <div>
@@ -169,6 +171,9 @@ const MissionTable: React.FC<MissionTableProps> = ({ data }) => {
               >
                 📍 Track
               </button>
+            </div>
+            <div className="flex justify-center">
+              <LocationStatus workerId={m.id} />
             </div>
           </div>
         ))

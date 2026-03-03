@@ -7,19 +7,29 @@ import { FiSearch } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
 import { fetchEmployeeMissions } from "../../redux/EmployeeRedux/EmpMissions";
+import LocationSharing from "../LocationTracker/LocationSharing";
 
 type MissionCardProps = {
+  id: string;
   title: string;
   description: string;
   timestamp: string;
-  status: "completed" | "approved" | "pending" | "rejected"|"Financial_approved";
+  status:
+    | "completed"
+    | "approved"
+    | "pending"
+    | "rejected"
+    | "Financial_approved";
+  onShareLocation: (id: string, title: string) => void;
 };
 
 const MissionCard: React.FC<MissionCardProps> = ({
+  id,
   title,
   description,
   timestamp,
   status,
+  onShareLocation,
 }) => {
   const getIcon = () => {
     switch (status) {
@@ -37,41 +47,62 @@ const MissionCard: React.FC<MissionCardProps> = ({
   };
 
   return (
- <li className="rounded-lg bg-white shadow-sm mb-10 flex gap-5 p-2 items-start w-[900px] max-sm:w-11/12 mx-auto">
-  <div className="mt-3 bg-gray-100 ">{getIcon()}</div>
-  <div className="flex-1 flex justify-between items-start">
-    <div>
-      <h1 className="text-xl font-semibold">{title}</h1>
-      <p className="text-md text-start text-gray-800">{description}</p>
-      <p className="text-sm text-gray-500">{timestamp}</p>
-    </div>
-    <div className="flex items-start">
-      <p
-        className={`text-xs font-semibold ${
-          status === "completed"
-            ? "text-green-500"
-            : status === "rejected"
-            ? "text-red-500"
-            : "text-yellow-500"
-        }`}
-      >
-        {status.charAt(0).toUpperCase() + status.slice(1)}
-      </p>
-    </div>
-  </div>
-</li>
-
+    <li className="rounded-lg bg-white shadow-sm mb-10 flex gap-5 p-2 items-start w-[900px] max-sm:w-11/12 mx-auto">
+      <div className="mt-3 bg-gray-100 ">{getIcon()}</div>
+      <div className="flex-1 flex justify-between items-start">
+        <div>
+          <h1 className="text-xl font-semibold">{title}</h1>
+          <p className="text-md text-start text-gray-800">{description}</p>
+          <p className="text-sm text-gray-500">{timestamp}</p>
+        </div>
+        <div className="flex flex-col items-end gap-2">
+          <p
+            className={`text-xs font-semibold ${
+              status === "completed"
+                ? "text-green-500"
+                : status === "rejected"
+                  ? "text-red-500"
+                  : "text-yellow-500"
+            }`}
+          >
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </p>
+          <button
+            onClick={() => onShareLocation(id, title)}
+            className="px-3 py-1 bg-blue-500 text-white rounded-lg hover:bg-blue-600 text-xs flex items-center gap-1"
+          >
+            📍 Share Location
+          </button>
+        </div>
+      </div>
+    </li>
   );
 };
 
+interface MissionData {
+  id: string;
+  missionTitle: string;
+  missionDescription?: string;
+  startDate: string;
+  endDate: string;
+  status?: string;
+}
+
 const MissionList: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  const [sharingMission, setSharingMission] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
   const dispatch = useDispatch<AppDispatch>();
-  const { missions, loading, error } = useSelector((state: RootState) => state.EmployeeMissions as {
-    missions: any[] | { missions: any[] };
-    loading: boolean;
-    error: string | null;
-  });
+  const { missions, loading, error } = useSelector(
+    (state: RootState) =>
+      state.EmployeeMissions as {
+        missions: MissionData[] | { missions: MissionData[] };
+        loading: boolean;
+        error: string | null;
+      },
+  );
 
   useEffect(() => {
     dispatch(fetchEmployeeMissions());
@@ -81,14 +112,19 @@ const MissionList: React.FC = () => {
     ? missions
     : missions?.missions || [];
 
-  const mappedMissions: MissionCardProps[] = missionArray.map((m: any) => ({
-    title: m.missionTitle,
-    description: m.missionDescription || "No description provided",
-    timestamp: `From ${new Date(m.startDate).toLocaleDateString()} To  ${new Date(m.endDate).toLocaleDateString()}`,
-    status: m.status?.toLowerCase() || "pending",
-  }));
+  const mappedMissions: MissionCardProps[] = missionArray.map(
+    (m: MissionData) => ({
+      id: m.id,
+      title: m.missionTitle,
+      description: m.missionDescription || "No description provided",
+      timestamp: `From ${new Date(m.startDate).toLocaleDateString()} To  ${new Date(m.endDate).toLocaleDateString()}`,
+      status: (m.status?.toLowerCase() || "pending") as MissionCardProps["status"],
+      onShareLocation: (id: string, title: string) =>
+        setSharingMission({ id, title }),
+    }),
+  );
   const filteredMissions = mappedMissions.filter((mission) =>
-    mission.title.toLowerCase().includes(searchTerm.toLowerCase())
+    mission.title.toLowerCase().includes(searchTerm.toLowerCase()),
   );
 
   return (
@@ -121,14 +157,23 @@ const MissionList: React.FC = () => {
         )}
 
         {error && <p className="text-center text-red-500">{error}</p>}
-        {filteredMissions.length > 0 ? (
-          filteredMissions.map((mission, index) => (
-            <MissionCard key={index} {...mission} />
-          ))
-        ) : (
-          !loading && <p className="text-center text-gray-500">No missions found.</p>
-        )}
+        {filteredMissions.length > 0
+          ? filteredMissions.map((mission, index) => (
+              <MissionCard key={index} {...mission} />
+            ))
+          : !loading && (
+              <p className="text-center text-gray-500">No missions found.</p>
+            )}
       </ul>
+
+      {/* Location Sharing Modal */}
+      {sharingMission && (
+        <LocationSharing
+          missionId={sharingMission.id}
+          missionTitle={sharingMission.title}
+          onClose={() => setSharingMission(null)}
+        />
+      )}
     </div>
   );
 };

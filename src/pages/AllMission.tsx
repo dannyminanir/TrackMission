@@ -3,16 +3,30 @@ import React, { useEffect, useState } from "react";
 import { FiSearch } from "react-icons/fi";
 import axios from "axios";
 import MissionTable from "../manager/ManagerTable";
-import LiveMap from "../Components/LocationTracker/LiveMap";
+import LiveDashboard from "../Components/LocationTracker/LiveDashboard";
 
 const twTheme = (light: string, dark: string) => `${light} dark:${dark}`;
 
+interface Mission {
+  id: string;
+  missionTitle?: string;
+  email?: string;
+  status?: string;
+  jobPosition?: string;
+  fullName?: string;
+  paymentStatus?: string;
+  updatedAt?: string;
+  description?: string;
+  startDate?: string;
+  endDate?: string;
+}
+
 const AllMission: React.FC = () => {
-  const [missions, setMissions] = useState<any[]>([]);
+  const [missions, setMissions] = useState<Mission[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("All Status");
   const [loading, setLoading] = useState(true);
-  const [trackingMission, setTrackingMission] = useState<any>(null);
+  const [showDashboard, setShowDashboard] = useState(false);
 
   const statusOptions = [
     "All Status",
@@ -28,7 +42,7 @@ const AllMission: React.FC = () => {
       const token = localStorage.getItem("token");
       const res = await axios.get(
         "http://localhost:5000/api/missions/manager",
-        { headers: { Authorization: `Bearer ${token}` } }
+        { headers: { Authorization: `Bearer ${token}` } },
       );
       setMissions(res.data.data || []);
     } catch (err) {
@@ -41,8 +55,6 @@ const AllMission: React.FC = () => {
   useEffect(() => {
     fetchMissions();
   }, []);
-
-  
 
   // Map API missions into consistent structure
   const mappedMissions = missions.map((m) => ({
@@ -82,49 +94,59 @@ const AllMission: React.FC = () => {
 
   return (
     <>
-     
+      <main className={`min-h-screen ${twTheme("", "bg-gray-900")}`}>
+        <div className="w-[1050px] bg-white rounded-2xl mt-2 overflow-x-auto">
+          {/* Search + Filter */}
+          <div className="flex flex-col sm:flex-row gap-2 items-center justify-center p-4">
+            {/* Live Dashboard Button */}
+            <button
+              onClick={() => setShowDashboard(true)}
+              className="px-4 py-2 bg-green-500 text-white rounded-xl hover:bg-green-600 flex items-center gap-2 mb-2 sm:mb-0"
+            >
+              🗺️ Live Dashboard
+            </button>
 
-        <main className={`min-h-screen ${twTheme("", "bg-gray-900")}`}>
-          <div className="w-[1050px] bg-white rounded-2xl mt-2 overflow-x-auto">
-            {/* Search + Filter */}
-            <div className="flex flex-col sm:flex-row gap-2 items-center justify-center p-4">
-              {/* Search Input */}
-              <div className="flex-1 w-full sm:w-auto flex gap-2 items-center bg-white rounded-xl border border-gray-300 shadow-sm py-1 mb-2 sm:mb-0 px-2">
-                <FiSearch className="text-gray-400" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full h-8 text-gray-700 placeholder-gray-400 focus:outline-none"
-                  placeholder="Search by title, manager, or job position"
-                />
-              </div>
-
-              {/* Status Filter Dropdown */}
-              <div className="relative">
-                <select
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value)}
-                  className="px-4 py-2 rounded-xl border border-gray-300 shadow-sm bg-white cursor-pointer text-gray-700"
-                >
-                  {statusOptions.map((status) => (
-                    <option key={status} value={status}>
-                      {status}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* Search Input */}
+            <div className="flex-1 w-full sm:w-auto flex gap-2 items-center bg-white rounded-xl border border-gray-300 shadow-sm py-1 mb-2 sm:mb-0 px-2">
+              <FiSearch className="text-gray-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full h-8 text-gray-700 placeholder-gray-400 focus:outline-none"
+                placeholder="Search by title, manager, or job position"
+              />
             </div>
 
-            {/* Missions Table */}
-            {loading ? (
-              <p className="text-gray-500 p-4">Loading missions...</p>
-            ) : (
-              <MissionTable data={filteredMissions} />
-            )}
+            {/* Status Filter Dropdown */}
+            <div className="relative">
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="px-4 py-2 rounded-xl border border-gray-300 shadow-sm bg-white cursor-pointer text-gray-700"
+              >
+                {statusOptions.map((status) => (
+                  <option key={status} value={status}>
+                    {status}
+                  </option>
+                ))}
+              </select>
+            </div>
           </div>
-        </main>
-      
+
+          {/* Missions Table */}
+          {loading ? (
+            <p className="text-gray-500 p-4">Loading missions...</p>
+          ) : (
+            <MissionTable data={filteredMissions} />
+          )}
+        </div>
+      </main>
+
+      {/* Live Dashboard */}
+      {showDashboard && (
+        <LiveDashboard onClose={() => setShowDashboard(false)} />
+      )}
     </>
   );
 };
