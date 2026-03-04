@@ -80,7 +80,7 @@ const AdminDashboard: React.FC = () => {
         <div className="hidden md:block">
           <AdminSidebar />
         </div>
-        <main className="flex-1 px-4 py-4 md:ml-65">
+        <main className="flex-1 px-4 py-4 md:ml-0">
           <Outlet />
         </main>
       </div>
