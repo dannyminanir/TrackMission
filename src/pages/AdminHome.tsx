@@ -1,9 +1,9 @@
 import React, { use, useEffect, useState } from "react";
 import TopCard from "../Components/Admin/TopCard";
-import RegistrationChart from "../Components/Admin/RegistrationChart";
-import ActivityChart from "../Components/Admin/ActivityChart";
-import PendingActions from "../Components/Admin/PendingAction";
-import RecentActivity from "../Components/RecentActivity";
+// import RegistrationChart from "../Components/Admin/RegistrationChart";
+// import ActivityChart from "../Components/Admin/ActivityChart";
+// import PendingActions from "../Components/Admin/PendingAction";
+// import RecentActivity from "../Components/RecentActivity";
 import Summary from "../Components/Admin/Summary";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../redux/store";
@@ -41,24 +41,24 @@ const AdminHome: React.FC = () => {
     />
     <div className="flex gap-10">
         <div className="grid grid-cols-2 mt-4 gap-10 ">
-            <div className="w-[350px]">
+            {/* <div className="w-[350px]">
                 <RegistrationChart />
             </div>
             <div className="w-[350px]">
                 <ActivityChart />
-            </div>
-            <div className="w-[350px]">
+            </div> */}
+            {/* <div className="w-[350px]">
                 <PendingActions />
             </div>
             <div className="w-[350px] ">
                 <RecentActivity />
-            </div>
+            </div> */}
 
 
         </div>
-        <div className=" ">
+        {/* <div className=" ">
             <Summary />
-        </div>
+        </div> */}
     </div>
 
 </main>

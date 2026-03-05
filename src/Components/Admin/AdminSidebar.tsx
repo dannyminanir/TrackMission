@@ -34,8 +34,8 @@ const AdminSidebar: React.FC = () => {
     // Quick actions (fixed icons)
     const quickActions = [
         { icon: GrGroup, label: "All Companies", path: "companies" },
-        { icon: FaFileAlt, label: "Billing/Subscription", path: "subscriptions" },
-        { icon: FaChartBar, label: "Analytics", path: "" },
+        // { icon: FaFileAlt, label: "Billing/Subscription", path: "subscriptions" },
+        // { icon: FaChartBar, label: "Analytics", path: "" },
 
     ];
 
