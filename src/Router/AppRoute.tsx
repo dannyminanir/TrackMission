@@ -92,7 +92,7 @@ const AppRoute = () => {
             <Route path="passwordA" element={<Password />} />
           </Route>
           <Route path="subscriptions" element={<Subscriptions />} />
-          <Route path="/admin/company/:companyId" element={<CompanyInformationPage />} />
+          <Route path="admin/company/:companyId" element={<CompanyInformationPage />} />
         </Route>
 
         {/* Public Routes */}

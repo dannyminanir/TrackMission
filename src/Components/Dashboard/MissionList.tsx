@@ -7,22 +7,26 @@ import { FiSearch } from "react-icons/fi";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "../../redux/store";
 import { fetchEmployeeMissions } from "../../redux/EmployeeRedux/EmpMissions";
-import axios from "axios";
+import LocationSharing from "../LocationTracker/LocationSharing";
 
 type MissionCardProps = {
+  id: string;
   title: string;
   description: string;
   timestamp: string;
-  status: "completed" | "approved" | "pending" | "rejected" | "Financial_approved" | "financial_approved" | "manager_approved";
-  onStartMission?: () => void;
+  status: "completed" | "pending" | "rejected" | "Financial_approved";
+  onShareLocation: (id: string, title: string) => void;
+  activeSharingMissions: Set<string>;
 };
 
 const MissionCard: React.FC<MissionCardProps> = ({
+  id,
   title,
   description,
   timestamp,
   status,
-  onStartMission,
+  onShareLocation,
+  activeSharingMissions,
 }) => {
   const getIcon = () => {
     switch (status) {
@@ -40,54 +44,79 @@ const MissionCard: React.FC<MissionCardProps> = ({
   };
 
   return (
- <li className="rounded-lg bg-white shadow-sm mb-10 flex gap-5 p-2 items-start w-full max-w-3xl mx-auto">
-  <div className="mt-3 bg-gray-100 ">{getIcon()}</div>
-  <div className="flex-1 flex justify-between items-start">
-    <div>
-      <h1 className="text-xl font-semibold">{title}</h1>
-      <p className="text-md text-start text-gray-800">{description}</p>
-      <p className="text-sm text-gray-500">{timestamp}</p>
-    </div>
-    <div className="flex flex-col items-end gap-2">
-      <p
-        className={`text-xs font-semibold ${
-          status === "completed"
-            ? "text-green-500"
-            : status === "rejected"
-            ? "text-red-500"
-            : "text-yellow-500"
-        }`}
-      >
-        {status.charAt(0).toUpperCase() + status.slice(1)}
-      </p>
-      {(status === "approved" ||
-        status === "Financial_approved" ||
-        status === "financial_approved" ||
-        status === "manager_approved") &&
-        onStartMission && (
-          <button
-            type="button"
-            onClick={onStartMission}
-            className="px-3 py-1 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm"
+    <li className="rounded-lg bg-white shadow-sm mb-10 flex gap-5 p-2 items-start w-[900px] max-sm:w-11/12 mx-auto">
+      <div className="mt-3 bg-gray-100 ">{getIcon()}</div>
+      <div className="flex-1 flex justify-between items-start">
+        <div>
+          <h1 className="text-xl font-semibold">{title}</h1>
+          <p className="text-md text-start text-gray-800">{description}</p>
+          <p className="text-sm text-gray-500">{timestamp}</p>
+        </div>
+        <div className="flex flex-col items-end gap-2">
+          <p
+            className={`text-xs font-semibold ${
+              status === "completed"
+                ? "text-green-500"
+                : status === "rejected"
+                ? "text-red-500"
+                : "text-yellow-500"
+            }`}
           >
-            Start Mission
+            {status.charAt(0).toUpperCase() + status.slice(1)}
+          </p>
+          <button
+            onClick={() => onShareLocation(id, title)}
+            className={`px-3 py-1 rounded-lg text-xs flex items-center gap-1 ${
+              activeSharingMissions.has(id)
+                ? "bg-red-500 hover:bg-red-600 text-white"
+                : "bg-blue-500 hover:bg-blue-600 text-white"
+            }`}
+          >
+            {activeSharingMissions.has(id) ? "🔴 Sharing" : "📍 Share Location"}
           </button>
-        )}
-    </div>
-  </div>
-</li>
-
+        </div>
+      </div>
+    </li>
   );
 };
 
+interface MissionData {
+  id: string;
+  missionTitle: string;
+  missionDescription?: string;
+  startDate: string;
+  endDate: string;
+  status?: string;
+}
+
 const MissionList: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
+  const [sharingMission, setSharingMission] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
+  const [activeSharingMissions, setActiveSharingMissions] = useState<Set<string>>(new Set());
   const dispatch = useDispatch<AppDispatch>();
-  const { missions, loading, error } = useSelector((state: RootState) => state.EmployeeMissions as {
-    missions: any[] | { missions: any[] };
-    loading: boolean;
-    error: string | null;
-  });
+
+  useEffect(() => {
+    const savedSharing = new Set<string>();
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key?.startsWith("sharing_") && localStorage.getItem(key) === "true") {
+        savedSharing.add(key.replace("sharing_", ""));
+      }
+    }
+    setActiveSharingMissions(savedSharing);
+  }, []);
+
+  const { missions, loading, error } = useSelector(
+    (state: RootState) =>
+      state.EmployeeMissions as {
+        missions: MissionData[] | { missions: MissionData[] };
+        loading: boolean;
+        error: string | null;
+      }
+  );
 
   useEffect(() => {
     dispatch(fetchEmployeeMissions());
@@ -97,72 +126,22 @@ const MissionList: React.FC = () => {
     ? missions
     : missions?.missions || [];
 
-  const mappedMissions: MissionCardProps[] = missionArray.map((m: any) => ({
-    title: m.missionTitle,
-    description: m.missionDescription || "No description provided",
-    timestamp: `From ${new Date(m.startDate).toLocaleDateString()} To  ${new Date(m.endDate).toLocaleDateString()}`,
-    status: m.status?.toLowerCase() || "pending",
-  }));
+  const mappedMissions: MissionCardProps[] = missionArray.map(
+    (m: MissionData) => ({
+      id: m.id,
+      title: m.missionTitle,
+      description: m.missionDescription || "No description provided",
+      timestamp: `From ${new Date(m.startDate).toLocaleDateString()} To  ${new Date(m.endDate).toLocaleDateString()}`,
+      status: (m.status?.toLowerCase() || "pending") as MissionCardProps["status"],
+      onShareLocation: (id: string, title: string) =>
+        setSharingMission({ id, title }),
+      activeSharingMissions,
+    })
+  );
+
   const filteredMissions = mappedMissions.filter((mission) =>
     mission.title.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const handleStartMission = (missionId: string) => {
-    if (!("geolocation" in navigator)) {
-      alert("Geolocation is not supported by this browser.");
-      return;
-    }
-
-    const token = localStorage.getItem("token");
-    if (!token) {
-      alert("You must be logged in to start a mission.");
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const { latitude, longitude } = position.coords;
-        try {
-          await axios.post(
-            "http://localhost:5000/api/location",
-            {
-              latitude,
-              longitude,
-              missionId,
-            },
-            {
-              headers: {
-                Authorization: `Bearer ${token}`,
-                "Content-Type": "application/json",
-              },
-            }
-          );
-          alert("Mission location recorded successfully.");
-        } catch (error: any) {
-          console.error("Error sending location:", error);
-          const message =
-            error?.response?.data?.message || "Failed to send location. Please try again.";
-          alert(message);
-        }
-      },
-      (error) => {
-        if (error.code === error.PERMISSION_DENIED) {
-          alert("Location permission denied. Please enable location access to start a mission.");
-        } else if (error.code === error.POSITION_UNAVAILABLE) {
-          alert("Location information is unavailable.");
-        } else if (error.code === error.TIMEOUT) {
-          alert("Timed out while getting location. Please try again.");
-        } else {
-          alert("An unknown error occurred while getting location.");
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 0,
-      }
-    );
-  };
 
   return (
     <div className="flex flex-col bg-white rounded-lg p-2 shadow-md w-full">
@@ -170,7 +149,6 @@ const MissionList: React.FC = () => {
         <h1 className="font-bold text-2xl text-center">Your Missions</h1>
       </div>
 
-      {/* Search Box */}
       <div className="flex justify-end mb-4 mt-6 pr-5">
         <div className="relative w-60">
           <input
@@ -184,7 +162,6 @@ const MissionList: React.FC = () => {
         </div>
       </div>
 
-      {/* Missions List */}
       <ul className="flex flex-col gap-[10px] mt-5 items-center w-full">
         {loading && (
           <div className="flex justify-center py-4">
@@ -194,18 +171,34 @@ const MissionList: React.FC = () => {
         )}
 
         {error && <p className="text-center text-red-500">{error}</p>}
-        {filteredMissions.length > 0 ? (
-          filteredMissions.map((mission, index) => (
-            <MissionCard
-              key={index}
-              {...mission}
-              onStartMission={() => handleStartMission(missionArray[index]?.id)}
-            />
-          ))
-        ) : (
-          !loading && <p className="text-center text-gray-500">No missions found.</p>
-        )}
+
+        {filteredMissions.length > 0
+          ? filteredMissions.map((mission, index) => (
+              <MissionCard key={index} {...mission} />
+            ))
+          : !loading && (
+              <p className="text-center text-gray-500">No missions found.</p>
+            )}
       </ul>
+
+      {sharingMission && (
+        <LocationSharing
+          missionId={sharingMission.id}
+          missionTitle={sharingMission.title}
+          onClose={() => setSharingMission(null)}
+          onSharingChange={(isSharing) => {
+            setActiveSharingMissions((prev) => {
+              const newSet = new Set(prev);
+              if (isSharing) {
+                newSet.add(sharingMission.id);
+              } else {
+                newSet.delete(sharingMission.id);
+              }
+              return newSet;
+            });
+          }}
+        />
+      )}
     </div>
   );
 };
