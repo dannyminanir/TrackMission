@@ -5,6 +5,7 @@ import { VscEye } from "react-icons/vsc";
 import AddEmployeeModal from "./AddEmployeeModal";
 import EditEmployeeModal from "./EditEmployeeModal"; // new modal
 import { FiSearch } from "react-icons/fi";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 interface Employee {
   id: string;
@@ -36,7 +37,7 @@ const TeamManagement: React.FC = () => {
     const fetchEmployees = async () => {
       try {
         const res = await fetch(
-          "http://localhost:5000/api/users",
+          `${API_BASE_URL}/users`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -78,7 +79,7 @@ const TeamManagement: React.FC = () => {
 
     try {
       const res = await fetch(
-        `http://localhost:5000/api/users/${id}`,
+        `${API_BASE_URL}/users/${id}`,
         {
           method: "DELETE",
           headers: { Authorization: `Bearer ${token}` },

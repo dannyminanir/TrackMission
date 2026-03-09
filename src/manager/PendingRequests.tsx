@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { MdOutlinePendingActions } from "react-icons/md";
 import axios from "axios";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 type PendingRequestsProps = {
   subtitle?: string;
@@ -18,7 +19,7 @@ const PendingRequests: React.FC<PendingRequestsProps> = ({
     try {
       const token = localStorage.getItem("token");
       const res = await axios.get(
-        "http://localhost:5000/api/missions/manager",
+        `${API_BASE_URL}/missions/manager`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }

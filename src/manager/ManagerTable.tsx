@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import LiveMap from "../Components/LocationTracker/LiveMap";
 import LocationStatus from "../Components/LocationTracker/LocationStatus";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const Badge = ({ text }: { text: string }) => {
   const getColorClasses = (status: string) => {
@@ -66,7 +67,7 @@ const MissionTable: React.FC<MissionTableProps> = ({ data }) => {
     try {
       const token = localStorage.getItem("token");
       await axios.post(
-        "http://localhost:5000/api/actions/create",
+        `${API_BASE_URL}/actions/create`,
         {
           missionId,
           action,
@@ -109,7 +110,7 @@ const MissionTable: React.FC<MissionTableProps> = ({ data }) => {
   try {
     const token = localStorage.getItem("token");
     await axios.delete(
-      `http://localhost:5000/api/missions/${missionId}`,
+      `${API_BASE_URL}/missions/${missionId}`,
       { headers: { Authorization: `Bearer ${token}` } }
     );
 

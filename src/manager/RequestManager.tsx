@@ -7,6 +7,7 @@ import { MdOutlineRemoveRedEye } from "react-icons/md";
 import { FaCheck } from "react-icons/fa";
 import { RxCross2 } from "react-icons/rx";
 import axios from "axios";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 // --------------------
 // Reusable Card
@@ -127,7 +128,7 @@ const RequestManager: React.FC = () => {
     try {
       const token = localStorage.getItem("token");
       const res = await axios.get(
-        "http://localhost:5000/api/missions/manager",
+        `${API_BASE_URL}/missions/manager`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -156,7 +157,7 @@ const RequestManager: React.FC = () => {
     try {
       const token = localStorage.getItem("token");
       const response = await axios.post(
-        `http://localhost:5000/api/actions/create`,
+        `${API_BASE_URL}/actions/create`,
         { 
           missionId: missionId,
           action: "Approve",
@@ -191,7 +192,7 @@ const RequestManager: React.FC = () => {
     try {
       const token = localStorage.getItem("token");
       const response = await axios.post(
-        `http://localhost:5000/api/actions/create`,
+        `${API_BASE_URL}/actions/create`,
         { 
           missionId: missionId,
           action: "Reject",

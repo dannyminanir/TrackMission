@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 type Mission = {
   id: string;
@@ -20,7 +21,7 @@ const MissionReview: React.FC = () => {
   useEffect(() => {
     const fetchMissions = async () => {
       const token = localStorage.getItem("token");
-      const res = await fetch("http://localhost:5000/api/missions", {
+      const res = await fetch(`${API_BASE_URL}/missions`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await res.json();
@@ -33,7 +34,7 @@ const MissionReview: React.FC = () => {
     try {
       const token = localStorage.getItem("token");
       await fetch(
-        `http://localhost:5000/api/missions/${missionId}/status`,
+        `${API_BASE_URL}/missions/${missionId}/status`,
         {
           method: "PATCH",
           headers: {

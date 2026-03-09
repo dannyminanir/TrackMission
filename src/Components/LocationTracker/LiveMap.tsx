@@ -3,7 +3,7 @@ import { MapContainer, TileLayer, Marker, Popup, useMap } from "react-leaflet";
 import axios from "axios";
 import "leaflet/dist/leaflet.css";
 import L from "leaflet";
-
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 // @ts-expect-error - Leaflet icon fix
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({
@@ -44,7 +44,7 @@ const LiveMap: React.FC<LiveMapProps> = ({ workerId, workerName, onClose }) => {
       try {
         const token = localStorage.getItem("token");
         const res = await axios.get(
-          `http://localhost:5000/api/location/mission/${workerId}`,
+          `${API_BASE_URL}/location/mission/${workerId}`,
           { headers: { Authorization: `Bearer ${token}` } },
         );
         if (res.data && res.data.success && res.data.data) {

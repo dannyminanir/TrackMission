@@ -3,6 +3,7 @@ import Input from "../Components/Input";
 import SuccessCard from "../Components/SuccessCard";
 import { useAuth } from "../context/AuthContext"; // 👈 import auth
 import Select from "../Components/Select";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 interface AddEmployeeModalProps {
   onClose: () => void;
@@ -59,7 +60,7 @@ const handleSubmit = async (e: React.FormEvent) => {
       password: formData.password,
     };
 
-    const response = await fetch("http://localhost:5000/api/users", {
+    const response = await fetch(`${API_BASE_URL}/users`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",

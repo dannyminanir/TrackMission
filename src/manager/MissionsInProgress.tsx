@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { FiClock } from "react-icons/fi";
 import axios from "axios";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 type MissionsInProgressProps = {
   subtitle?: string;
@@ -20,7 +21,7 @@ const MissionsInProgress: React.FC<MissionsInProgressProps> = ({
     try {
       const token = localStorage.getItem("token");
       const res = await axios.get(
-        "http://localhost:5000/api/missions/manager",
+        `${API_BASE_URL}/missions/manager`,
         {
           headers: { Authorization: `Bearer ${token}` },
         }

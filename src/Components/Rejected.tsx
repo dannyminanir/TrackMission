@@ -5,6 +5,7 @@ import Input from "./Input";
 import Select from "./Select";
 import DragDrop from "./DragDrop";
 import { useAuth } from "../context/AuthContext";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 // ------------------- Constants -------------------
 const provinces = ["Kigali", "Northern", "Southern", "Eastern", "Western"];
@@ -47,7 +48,7 @@ const Rejected: React.FC = () => {
   useEffect(() => {
     if (user?.companyId && user?.token) {
       fetch(
-        `http://localhost:5000/api/companies/${user.companyId}`,
+        `${API_BASE_URL}/companies/${user.companyId}`,
         {
           headers: { Authorization: `Bearer ${user.token}` },
         }

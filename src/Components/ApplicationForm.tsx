@@ -11,6 +11,7 @@ import DragDrop from "./DragDrop";
 import Checkbox from "./Checkbox";
 import { GrLinkNext, GrLinkPrevious } from "react-icons/gr";
 import { Modal } from "antd";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 
 const provinces = ["Kigali", "Northern", "Southern", "Eastern", "Western"];
@@ -81,7 +82,7 @@ const ApplicationForm: React.FC = () => {
   useEffect(() => {
     if (user?.companyId && user?.token) {
       fetch(
-        `http://localhost:5000/api/companies/${user.companyId}`,
+        `${API_BASE_URL}/companies/${user.companyId}`,
         {
           headers: { Authorization: `Bearer ${user.token}` },
         }

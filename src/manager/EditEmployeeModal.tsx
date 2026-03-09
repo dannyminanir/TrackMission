@@ -1,5 +1,6 @@
 
 import React, { useState } from "react";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 interface Employee {
   id: string;
@@ -45,7 +46,7 @@ const handleSubmit = async (e: React.FormEvent) => {
 
   try {
     const res = await fetch(
-      `http://localhost:5000/api/users/${employee.id}`,
+      `${API_BASE_URL}/users/${employee.id}`,
       {
         method: "PATCH", // ✅ use PATCH instead of PUT
         headers: {

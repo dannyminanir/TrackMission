@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { ClipboardList, CheckCircle, Clock, XCircle } from "lucide-react";
 import OverviewCard from "./OverviewCard";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 type Mission = {
   id: string;
@@ -17,7 +18,7 @@ const MissionOverview: React.FC = () => {
       try {
         const token = localStorage.getItem("token"); // ✅ your saved token
         const res = await fetch(
-          "http://localhost:5000/api/missions/employee",
+          `${API_BASE_URL}/missions/employee`,
           {
             headers: {
               Accept: "application/json",

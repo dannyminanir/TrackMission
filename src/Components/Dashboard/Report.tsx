@@ -12,6 +12,7 @@ import { MdLocationPin } from "react-icons/md";
 import { AllReports, clearReports, fetchReportsByMissionId, createDailyReport } from "../../redux/EmployeeRedux/DailyReport";
 import { BiPlus } from "react-icons/bi";
 import { Modal } from "antd";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const Report: React.FC = () => {
   const { missions } = useSelector((state: RootState) => state.EmployeeMissions as {
@@ -141,7 +142,7 @@ const Report: React.FC = () => {
     try {
       if (editingReport) {
         // Update existing report
-        await fetch(`http://localhost:5000/api/reports/${editingReport.id}`, {
+        await fetch(`${API_BASE_URL}/reports/${editingReport.id}`, {
           method: 'PATCH',
           headers: {
             Authorization: `Bearer ${localStorage.getItem("token")}`
@@ -183,7 +184,7 @@ const Report: React.FC = () => {
       // If it's a relative path, prepend the backend URL
       const fullUrl = documentUrl.startsWith('http') 
         ? documentUrl 
-        : `http://localhost:5000/${documentUrl}`;
+        : `${API_BASE_URL}/${documentUrl}`;
       setViewingDocument(fullUrl);
     } else {
       alert("No document available for this report");
@@ -207,7 +208,7 @@ const Report: React.FC = () => {
     }
 
     try {
-      await fetch(`http://localhost:5000/api/reports/${reportId}`, {
+      await fetch(`${API_BASE_URL}/reports/${reportId}`, {
         method: 'DELETE',
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`

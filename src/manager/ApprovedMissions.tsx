@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from "react";
 import { FiCheckCircle } from "react-icons/fi";
 import axios from "axios";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 type ApprovedMissionsProps = {
   subtitle?: string;
@@ -22,7 +23,7 @@ const ApprovedMissions: React.FC<ApprovedMissionsProps> = ({
   try {
     const token = localStorage.getItem("token");
     const res = await axios.get(
-      "http://localhost:5000/api/missions/manager",
+      `${API_BASE_URL}/missions/manager`,
       {
         headers: { Authorization: `Bearer ${token}` },
       }

@@ -3,6 +3,7 @@ import axios from "axios";
 import { BsCalendar2Event } from "react-icons/bs";
 import { FiUser } from "react-icons/fi";
 import { MdOutlineRemoveRedEye } from "react-icons/md";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 interface Report {
   id: string;
@@ -23,7 +24,7 @@ const ReportManager: React.FC = () => {
       try {
         const token = localStorage.getItem("token"); // ✅ stored after login
         const response = await axios.get(
-          "http://localhost:5000/api/reports/",
+          `${API_BASE_URL}/reports/`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

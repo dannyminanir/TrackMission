@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import HeaderFin from "./HeaderFin";
 import FinanceSidebar from "./FinanceSidebar";
 import { FaSearch, FaMapMarkerAlt, FaCalendarAlt, FaDollarSign } from "react-icons/fa";
-
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 interface Mission {
   id: string;
   missionTitle: string;
@@ -26,7 +26,7 @@ const OngoingMissions: React.FC = () => {
   const fetchOngoingMissions = async () => {
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch("http://localhost:5000/api/missions/finance-manager", {
+      const response = await fetch(`${API_BASE_URL}/missions/finance-manager`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },

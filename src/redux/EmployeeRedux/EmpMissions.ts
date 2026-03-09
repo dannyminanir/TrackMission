@@ -1,6 +1,8 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 interface MissionState {
   loading: boolean;
   success: boolean;
@@ -19,12 +21,11 @@ const initialState: MissionState = {
   mission: null,
 };
 
-// Async thunk for fetching employee missions
 export const fetchEmployeeMissions = createAsyncThunk(
   "missions/fetchAll",
   async (_, { rejectWithValue }) => {
     try {
-      const res = await axios.get("http://localhost:5000/api/missions/employee", {
+      const res = await axios.get(`${API_BASE_URL}/missions/employee`, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("token")}`,
         },
@@ -45,7 +46,7 @@ export const fetchFinanceManagerMissions = createAsyncThunk(
       const token = localStorage.getItem("token");
 
       const response = await axios.get(
-        "http://localhost:5000/api/missions/finance-manager",
+        `${API_BASE_URL}/missions/finance-manager`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -57,7 +58,6 @@ export const fetchFinanceManagerMissions = createAsyncThunk(
       const missions = response.data?.data || [];
 
       const formatted = missions.map((mission: any) => {
-        // ✅ Find the latest action for this mission
         const latestAction =
           mission.actions && mission.actions.length > 0
             ? mission.actions[mission.actions.length - 1]
@@ -65,7 +65,7 @@ export const fetchFinanceManagerMissions = createAsyncThunk(
 
         return {
           ...mission,
-          actionId: latestAction?.id || mission.actionId || null, // ✅ always define it
+          actionId: latestAction?.id || mission.actionId || null,
         };
       });
 
@@ -78,22 +78,20 @@ export const fetchFinanceManagerMissions = createAsyncThunk(
   }
 );
 
-
 export const deleteMission = createAsyncThunk(
   "missions/deleteMission",
   async (id: string, { rejectWithValue }) => {
     try {
-      await axios.delete(`http://localhost:5000/api/actions/action/${id}`);
-      return id; // return deleted mission id for updating state
+      await axios.delete(`${API_BASE_URL}/actions/action/${id}`);
+      return id;
     } catch (error: any) {
       return rejectWithValue(error.response?.data || "Failed to delete mission");
     }
   }
 );
 
-// EmployeeRedux/EmpMissions.ts
 export const approveMissionByFinance = createAsyncThunk<
-  any, // response type
+  any,
   {
     actionId: string;
     accommodationAmount: number;
@@ -107,7 +105,7 @@ export const approveMissionByFinance = createAsyncThunk<
   async (payload, { rejectWithValue }) => {
     try {
       const response = await axios.patch(
-        `http://localhost:5000/api/actions/action/${payload.actionId}`,
+        `${API_BASE_URL}/actions/action/${payload.actionId}`,
         {
           action: "Approve",
           accommodationAmount: payload.accommodationAmount,
@@ -130,21 +128,21 @@ export const approveMissionByFinance = createAsyncThunk<
   }
 );
 
-
-
-
 export const rejectMissionByFinance = createAsyncThunk(
   "missions/financeReject",
   async (id: string, { rejectWithValue }) => {
     try {
-      const response = await axios.put(`/api/missions/${id}/finance-reject`);
+      const response = await axios.put(
+        `${API_BASE_URL}/missions/${id}/finance-reject`
+      );
       return response.data;
     } catch (error: any) {
-      return rejectWithValue(error.response?.data?.message || "Failed to reject");
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to reject"
+      );
     }
   }
 );
-
 
 const missionsSlice = createSlice({
   name: "missions",
@@ -160,7 +158,6 @@ const missionsSlice = createSlice({
   },
   extraReducers: (builder) => {
     builder
-      // Employee Missions
       .addCase(fetchEmployeeMissions.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -176,7 +173,6 @@ const missionsSlice = createSlice({
         state.error = action.payload as string;
       })
 
-      // ✅ Finance Manager Missions
       .addCase(fetchFinanceManagerMissions.pending, (state) => {
         state.loading = true;
         state.error = null;

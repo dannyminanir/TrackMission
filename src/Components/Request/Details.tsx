@@ -13,6 +13,7 @@ import {
 } from "react-icons/fa";
 import { FaCheck } from "react-icons/fa6";
 import { GrFormNextLink, GrNext } from "react-icons/gr";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 // 🔹 file type icon helper
 const getFileIcon = (fileName: string) => {
@@ -82,7 +83,7 @@ const Details: React.FC = () => {
         if (!token) return;
 
         const response = await fetch(
-          `http://localhost:5000/api/missions/employee`,
+          `${API_BASE_URL}/missions/employee`,
           {
             headers: {
               Authorization: `Bearer ${token}`,
@@ -192,7 +193,7 @@ const Details: React.FC = () => {
       });
 
       const response = await fetch(
-        "http://localhost:5000/api/missions",
+        `${API_BASE_URL}/missions`,
         {
           method: "POST",
           headers: {

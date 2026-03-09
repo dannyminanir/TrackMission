@@ -7,6 +7,7 @@ import { useAuth } from "../context/AuthContext";
 import { RiTeamLine } from "react-icons/ri";
 import { MdLogout } from "react-icons/md";
 import axios from "axios";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const ManagerSidebar: React.FC = () => {
   const { theme } = useTheme();
@@ -30,7 +31,7 @@ const ManagerSidebar: React.FC = () => {
       try {
         const token = localStorage.getItem("token");
         const res = await axios.get(
-          "http://localhost:5000/api/missions/manager",
+          `${API_BASE_URL}/missions/manager`,
           {
             headers: {
               Authorization: `Bearer ${token}`,

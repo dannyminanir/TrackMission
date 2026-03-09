@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 type LocationStatusProps = {
   workerId: string;
@@ -45,7 +46,7 @@ const LocationStatus: React.FC<LocationStatusProps> = ({ missionId }) => {
       try {
         const token = localStorage.getItem("token");
         const res = await axios.get(
-          `http://localhost:5000/api/location/mission/${missionId}`,
+          `${API_BASE_URL}/location/mission/${missionId}`,
           { headers: { Authorization: `Bearer ${token}` } },
         );
 

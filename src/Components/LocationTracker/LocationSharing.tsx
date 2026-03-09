@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from "react";
 import axios from "axios";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 type LocationSharingProps = {
   missionId: string;
@@ -37,7 +38,7 @@ const LocationSharing: React.FC<LocationSharingProps> = ({
         try {
           const token = localStorage.getItem("token");
           await axios.post(
-            "http://localhost:5000/api/location/update",
+            `${API_BASE_URL}/location/update`,
             {
               lat: position.coords.latitude,
               lng: position.coords.longitude,

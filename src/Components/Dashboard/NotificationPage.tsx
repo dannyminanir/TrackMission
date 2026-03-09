@@ -4,7 +4,7 @@ import { FaCheck } from "react-icons/fa";
 import { MdOutlinePendingActions } from "react-icons/md";
 import { RiFileCloseLine } from "react-icons/ri";
 import axios from "axios";
-
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 interface NotificationCardProps {
   title: string;
   message: string;
@@ -79,7 +79,7 @@ const NotificationPage: React.FC = () => {
         }
 
         // Fetch employee missions as the source of notifications
-        const res = await axios.get("http://localhost:5000/api/missions/employee", {
+        const res = await axios.get(`${API_BASE_URL}/missions/employee`, {
           headers: {
             Authorization: `Bearer ${token}`,
           },

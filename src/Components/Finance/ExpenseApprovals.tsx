@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import HeaderFin from "./HeaderFin";
 import FinanceSidebar from "./FinanceSidebar";
 import { FaSearch } from "react-icons/fa";
-
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 interface Expense {
   id: string;
   missionId: string;
@@ -34,7 +34,7 @@ const ExpenseApprovals: React.FC = () => {
   const fetchExpenses = async () => {
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch("http://localhost:5000/api/expenselogs", {
+      const response = await fetch(`${API_BASE_URL}/expenselogs`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -58,7 +58,7 @@ const ExpenseApprovals: React.FC = () => {
   const handleApprove = async (expenseId: string) => {
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch(`http://localhost:5000/api/expenselog/status/${expenseId}`, {
+      const response = await fetch(`${API_BASE_URL}/expenselog/status/${expenseId}`, {
         method: "PATCH",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -85,7 +85,7 @@ const ExpenseApprovals: React.FC = () => {
     
     try {
       const token = localStorage.getItem("token");
-      const response = await fetch(`http://localhost:5000/api/expenselog/status/${expenseId}`, {
+      const response = await fetch(`${API_BASE_URL}/expenselog/status/${expenseId}`, {
         method: "PATCH",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -210,7 +210,7 @@ const ExpenseApprovals: React.FC = () => {
                   <div className="flex gap-3 mt-2">
                     {expense.accommodationFile && (
                       <a
-                        href={`http://localhost:5000/${expense.accommodationFile}`}
+                        href={`${API_BASE_URL}/${expense.accommodationFile}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-blue-600 hover:underline text-xs"
@@ -220,7 +220,7 @@ const ExpenseApprovals: React.FC = () => {
                     )}
                     {expense.mealsFile && (
                       <a
-                        href={`http://localhost:5000/${expense.mealsFile}`}
+                        href={`${API_BASE_URL}/${expense.mealsFile}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-blue-600 hover:underline text-xs"
@@ -230,7 +230,7 @@ const ExpenseApprovals: React.FC = () => {
                     )}
                     {expense.transportFile && (
                       <a
-                        href={`http://localhost:5000/${expense.transportFile}`}
+                        href={`${API_BASE_URL}/${expense.transportFile}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-blue-600 hover:underline text-xs"
