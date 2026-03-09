@@ -7,6 +7,8 @@ import React, {
   type ReactNode,
 } from "react";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 type User = {
   id: string;
   fullName: string;
@@ -36,7 +38,6 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
 }) => {
   const [user, setUser] = useState<User | null>(null);
 
-  // Load user from localStorage on mount
   useEffect(() => {
     const storedUser = localStorage.getItem("user");
     if (storedUser) {
@@ -45,14 +46,11 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   }, []);
 
   const login = async (email: string, password: string) => {
-    const response = await fetch(
-      "http://localhost:5000/api/users/login",
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      }
-    );
+    const response = await fetch(`${API_BASE_URL}/users/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
 
     const data = await response.json();
     if (!response.ok) {
@@ -81,22 +79,18 @@ export const AuthProvider: React.FC<{ children: ReactNode }> = ({
   const logout = async () => {
     if (user?.token) {
       try {
-        await fetch(
-          "http://localhost:5000/api/users/logout",
-          {
-            method: "POST",
-            headers: {
-              Authorization: `Bearer ${user.token}`,
-              Accept: "application/json",
-            },
-          }
-        );
+        await fetch(`${API_BASE_URL}/users/logout`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${user.token}`,
+            Accept: "application/json",
+          },
+        });
       } catch (err) {
         console.warn("Logout request failed:", err);
       }
     }
 
-    // Clear local state + storage regardless
     setUser(null);
     localStorage.removeItem("user");
   };

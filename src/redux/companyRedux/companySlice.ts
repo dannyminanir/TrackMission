@@ -1,11 +1,13 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 interface CompanyState {
   loading: boolean;
   success: boolean;
   error: string | null;
-  action:null;
+  action: null;
   message: string | null;
   companies?: any[];
   singleCompany?: any | null;
@@ -17,22 +19,16 @@ const initialState: CompanyState = {
   error: null,
   message: null,
   companies: [],
-  action:null,
+  action: null,
   singleCompany: null,
 };
 
-
-type RejectString = string;
-
-
-
-// Async thunk for registering company
 export const registerCompany = createAsyncThunk(
   "company/register",
   async (formData: any, { rejectWithValue }) => {
     try {
       const res = await axios.post(
-        "http://localhost:5000/api/company/register",
+        `${API_BASE_URL}/company/register`,
         formData
       );
       return res.data;
@@ -48,11 +44,14 @@ export const getSingleCompany = createAsyncThunk(
   "company/getSingle",
   async (companyId: string, { rejectWithValue }) => {
     try {
-      const res = await axios.get(`http://localhost:5000/api/company/${companyId}`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`
+      const res = await axios.get(
+        `${API_BASE_URL}/company/${companyId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
         }
-      });
+      );
       return res.data;
     } catch (err: any) {
       console.error("getSingleCompany error object:", err);
@@ -68,11 +67,11 @@ export const getAllCompanies = createAsyncThunk(
   async (_, { rejectWithValue }) => {
     try {
       const res = await axios.get(
-        "http://localhost:5000/api/company/allCompanies",
+        `${API_BASE_URL}/company/allCompanies`,
         {
           headers: {
-            Authorization: `Bearer ${localStorage.getItem("token")}`
-          }
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
         }
       );
       return res.data;
@@ -84,16 +83,18 @@ export const getAllCompanies = createAsyncThunk(
   }
 );
 
-
 export const deleteCompany = createAsyncThunk(
   "company/delete",
   async (companyId: string, { rejectWithValue }) => {
     try {
-      const res = await axios.delete(`http://localhost:5000/api/company/${companyId}`, {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`
+      const res = await axios.delete(
+        `${API_BASE_URL}/company/${companyId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
         }
-      });
+      );
       return res.data;
     } catch (err: any) {
       console.error("deleteCompany error object:", err);
@@ -103,7 +104,6 @@ export const deleteCompany = createAsyncThunk(
     }
   }
 );
-
 
 const companySlice = createSlice({
   name: "company",
@@ -117,7 +117,6 @@ const companySlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // create new company
     builder
       .addCase(registerCompany.pending, (state) => {
         state.loading = true;
@@ -135,7 +134,6 @@ const companySlice = createSlice({
         state.error = action.payload as string;
       });
 
-// GETTING all companies
     builder
       .addCase(getAllCompanies.pending, (state) => {
         state.loading = true;
@@ -146,14 +144,14 @@ const companySlice = createSlice({
         state.loading = false;
         state.success = true;
         state.message = action.payload.message;
-        state.companies = action.payload.data || []; //save companies
+        state.companies = action.payload.data || [];
         state.error = null;
       })
       .addCase(getAllCompanies.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       });
-    // get single company
+
     builder
       .addCase(getSingleCompany.pending, (state) => {
         state.loading = true;
@@ -171,8 +169,6 @@ const companySlice = createSlice({
         state.loading = false;
         state.error = action.payload as string;
       });
- 
-    
   },
 });
 
