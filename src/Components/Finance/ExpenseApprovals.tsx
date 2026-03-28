@@ -2,7 +2,9 @@ import React, { useEffect, useState } from "react";
 import HeaderFin from "./HeaderFin";
 import FinanceSidebar from "./FinanceSidebar";
 import { FaSearch } from "react-icons/fa";
+
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+
 interface Expense {
   id: string;
   missionId: string;
@@ -31,6 +33,28 @@ const ExpenseApprovals: React.FC = () => {
     fetchExpenses();
   }, []);
 
+  const getBaseUrlWithoutApi = () => {
+    if (!API_BASE_URL) return "";
+    return API_BASE_URL.replace(/\/api\/?$/, "");
+  };
+
+  const getFileUrl = (filePath?: string) => {
+    if (!filePath) return "#";
+
+    if (/^https?:\/\//i.test(filePath)) {
+      return filePath.replace("/api/uploads/", "/uploads/");
+    }
+
+    const cleanBaseUrl = getBaseUrlWithoutApi();
+    const cleanPath = filePath
+      .replace(/^\/+/, "")
+      .replace(/^api\/+/, "")
+      .replace(/^api\\+/, "")
+      .replace(/\\/g, "/");
+
+    return `${cleanBaseUrl}/${cleanPath}`;
+  };
+
   const fetchExpenses = async () => {
     try {
       const token = localStorage.getItem("token");
@@ -41,6 +65,7 @@ const ExpenseApprovals: React.FC = () => {
       });
 
       const data = await response.json();
+
       if (response.ok) {
         setExpenses(data.data || []);
       } else {
@@ -66,7 +91,7 @@ const ExpenseApprovals: React.FC = () => {
         },
         body: JSON.stringify({ status: "accepted" }),
       });
-      
+
       if (response.ok) {
         await fetchExpenses();
       } else {
@@ -81,8 +106,8 @@ const ExpenseApprovals: React.FC = () => {
 
   const handleReject = async (expenseId: string) => {
     const comment = prompt("Please provide a reason for rejection:");
-    if (!comment) return; // User cancelled
-    
+    if (!comment) return;
+
     try {
       const token = localStorage.getItem("token");
       const response = await fetch(`${API_BASE_URL}/expenselog/status/${expenseId}`, {
@@ -91,12 +116,12 @@ const ExpenseApprovals: React.FC = () => {
           Authorization: `Bearer ${token}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ 
+        body: JSON.stringify({
           status: "rejected",
-          statusChangeComment: comment 
+          statusChangeComment: comment,
         }),
       });
-      
+
       if (response.ok) {
         await fetchExpenses();
       } else {
@@ -118,36 +143,43 @@ const ExpenseApprovals: React.FC = () => {
       case "rejected":
         return "bg-red-50 text-red-500 border border-red-300";
       default:
-        return "bg-gray-100 text-gray-600";
+        return "bg-gray-100 text-gray-600 border border-gray-200";
     }
   };
 
   const filteredExpenses = expenses.filter((expense) => {
-    const matchesTab = activeTab === "All" || 
-                      (activeTab === "Approved" && expense.status === "accepted") ||
-                      (activeTab === "Rejected" && expense.status === "rejected") ||
-                      (activeTab === "Pending" && expense.status === "pending");
-    const matchesSearch = expense.description?.toLowerCase().includes(searchTerm.toLowerCase());
+    const normalizedStatus = expense.status?.toLowerCase();
+
+    const matchesTab =
+      activeTab === "All" ||
+      (activeTab === "Approved" && normalizedStatus === "accepted") ||
+      (activeTab === "Rejected" && normalizedStatus === "rejected") ||
+      (activeTab === "Pending" && normalizedStatus === "pending");
+
+    const matchesSearch =
+      (expense.description || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
+      expense.missionId.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      expense.userId.toLowerCase().includes(searchTerm.toLowerCase());
+
     return matchesTab && matchesSearch;
   });
 
-  const pendingCount = expenses.filter(e => e.status === "pending").length;
-  const approvedCount = expenses.filter(e => e.status === "accepted").length;
-  const rejectedCount = expenses.filter(e => e.status === "rejected").length;
+  const pendingCount = expenses.filter((e) => e.status?.toLowerCase() === "pending").length;
+  const approvedCount = expenses.filter((e) => e.status?.toLowerCase() === "accepted").length;
+  const rejectedCount = expenses.filter((e) => e.status?.toLowerCase() === "rejected").length;
 
   return (
     <div className="flex min-h-screen bg-[#E6EAF5] w-full">
       <FinanceSidebar />
       <HeaderFin />
+
       <div className="flex-1 flex flex-col mt-20 ml-65">
-        {/* Title */}
         <div className="px-8 mt-6">
           <h1 className="bg-gradient-to-r from-primaryColor-10 to-accent-10 text-lg w-full font-semibold text-black px-5 py-3 rounded-xl shadow inline-block">
             Expense Approvals
           </h1>
         </div>
 
-        {/* Search */}
         <div className="px-8 mt-6 flex flex-wrap items-center gap-4 bg-white p-3 rounded-xl mr-8 ml-8">
           <div className="flex items-center bg-blue-50 rounded-xl shadow px-3 sm:w-96">
             <FaSearch className="text-gray-400 mr-2" />
@@ -161,7 +193,6 @@ const ExpenseApprovals: React.FC = () => {
           </div>
         </div>
 
-        {/* Tabs */}
         <div className="bg-white mt-4 mr-8 ml-8 gap-1 rounded-xl">
           <div className="px-8 mt-5 flex flex-wrap gap-20">
             {[
@@ -185,7 +216,6 @@ const ExpenseApprovals: React.FC = () => {
           </div>
         </div>
 
-        {/* Expenses List */}
         <div className="px-8 mt-6 space-y-3 pb-8">
           {loading ? (
             <div className="flex justify-center items-center h-64">
@@ -203,48 +233,63 @@ const ExpenseApprovals: React.FC = () => {
               >
                 <div className="flex-1">
                   <div className="font-medium text-gray-800">Expense Log</div>
-                  <div className="text-sm text-gray-600 mt-1">{expense.description || "No description"}</div>
+
+                  <div className="text-sm text-gray-600 mt-1">
+                    {expense.description || "No description"}
+                  </div>
+
                   <div className="text-xs text-gray-400 mt-1">
                     {new Date(expense.date).toLocaleDateString()}
                   </div>
-                  <div className="flex gap-3 mt-2">
+
+                  <div className="flex flex-wrap gap-3 mt-3">
                     {expense.accommodationFile && (
                       <a
-                        href={`${API_BASE_URL}/${expense.accommodationFile}`}
+                        href={getFileUrl(expense.accommodationFile)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-blue-600 hover:underline text-xs"
                       >
-                        Accommodation (RF {expense.accommodationAmount || 0})
+                        Accommodation (RWF {(expense.accommodationAmount || 0).toLocaleString()})
                       </a>
                     )}
+
                     {expense.mealsFile && (
                       <a
-                        href={`${API_BASE_URL}/${expense.mealsFile}`}
+                        href={getFileUrl(expense.mealsFile)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-blue-600 hover:underline text-xs"
                       >
-                        Meals (RF {expense.mealsAmount || 0})
+                        Meals (RWF {(expense.mealsAmount || 0).toLocaleString()})
                       </a>
                     )}
+
                     {expense.transportFile && (
                       <a
-                        href={`${API_BASE_URL}/${expense.transportFile}`}
+                        href={getFileUrl(expense.transportFile)}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-blue-600 hover:underline text-xs"
                       >
-                        Transport (RF {expense.transportAmount || 0})
+                        Transport (RWF {(expense.transportAmount || 0).toLocaleString()})
                       </a>
                     )}
                   </div>
+
+                  {expense.statusChangeComment && expense.status.toLowerCase() === "rejected" && (
+                    <div className="text-xs text-red-500 mt-2">
+                      Reason: {expense.statusChangeComment}
+                    </div>
+                  )}
                 </div>
+
                 <div className="flex items-center gap-4">
                   <div className="text-right mr-4">
                     <div className="text-xl font-bold text-blue-600">
-                      RF {(expense.totalAmount || 0).toLocaleString()}
+                      RWF {(expense.totalAmount || 0).toLocaleString()}
                     </div>
+
                     <span
                       className={`inline-block px-3 py-1 rounded-full text-xs font-medium mt-1 ${getStatusStyle(
                         expense.status
@@ -253,7 +298,8 @@ const ExpenseApprovals: React.FC = () => {
                       {expense.status}
                     </span>
                   </div>
-                  {expense.status === "pending" && (
+
+                  {expense.status.toLowerCase() === "pending" && (
                     <div className="flex gap-2">
                       <button
                         onClick={() => handleApprove(expense.id)}
@@ -261,6 +307,7 @@ const ExpenseApprovals: React.FC = () => {
                       >
                         Approve
                       </button>
+
                       <button
                         onClick={() => handleReject(expense.id)}
                         className="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition text-sm"
